@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Ski Jump Deluxe Retro – hołd dla DSJ 2.1</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff;
+    font-family: "Courier New", Courier, monospace; user-select: none; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+  #scan { position: fixed; inset: 0; pointer-events: none; z-index: 5;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 1px, transparent 1px 3px); }
+
+  /* ---------- Ekrany / panele w stylu retro DSJ ---------- */
+  .screen { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    z-index: 10; background: rgba(0, 0, 25, .55); }
+  .screen.on { display: flex; }
+  .screen.clear { background: transparent; pointer-events: none; }
+  .screen.clear .panel { pointer-events: auto; }
+  .panel { background: linear-gradient(180deg, #24368f 0%, #0d1747 100%); border: 3px solid #fff;
+    outline: 3px solid #000; box-shadow: 8px 8px 0 rgba(0,0,0,.7); padding: 18px 22px;
+    min-width: 420px; max-width: min(940px, 94vw); max-height: 90vh; overflow: auto; }
+  h1 { font-size: 36px; color: #ffe438; text-shadow: 3px 3px 0 #c0392b, 6px 6px 0 #000;
+    letter-spacing: 2px; text-align: center; line-height: 1.1; }
+  h2 { color: #ffe438; text-shadow: 2px 2px 0 #000; margin-bottom: 12px; font-size: 22px; text-transform: uppercase; }
+  h3 { color: #9fd3ff; margin: 10px 0 6px; font-size: 16px; text-transform: uppercase; }
+  .sub { text-align: center; color: #9fd3ff; margin: 6px 0 16px; font-size: 13px; }
+  .btn { display: block; width: 100%; margin: 6px 0; padding: 9px 14px; background: #1e2f86; color: #fff;
+    border: 2px solid #fff; font: bold 16px "Courier New", monospace; text-transform: uppercase;
+    cursor: pointer; box-shadow: 3px 3px 0 #000; text-align: left; }
+  .btn:hover, .btn:focus { background: #ffe438; color: #0d1747; outline: none; }
+  .btn.small { display: inline-block; width: auto; font-size: 13px; padding: 6px 10px; margin: 4px 4px 4px 0; }
+  .btn.go { background: #1d7a2e; }
+  .btn.warn { background: #8a1f1f; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th { background: #0a1030; color: #ffe438; text-align: left; padding: 4px 6px; border-bottom: 2px solid #fff; position: sticky; top: 0; }
+  td { padding: 3px 6px; border-bottom: 1px solid rgba(255,255,255,.15); white-space: nowrap; }
+  tr.me td { background: #ffe438; color: #0d1747; font-weight: bold; }
+  tr.cut td { border-bottom: 2px dashed #ff5555; }
+  tr.out td { opacity: .55; }
+  .note { display: inline-block; min-width: 42px; padding: 2px 4px; margin: 0 2px; background: #0a1030;
+    border: 1px solid #9fd3ff; text-align: center; }
+  .note.drop { text-decoration: line-through; color: #ff7777; opacity: .75; }
+  .big { font-size: 40px; color: #ffe438; text-shadow: 3px 3px 0 #000; font-weight: bold; }
+  .muted { color: #9fd3ff; font-size: 13px; }
+  .good { color: #6dff7a; } .bad { color: #ff6b6b; }
+  .hill { border: 2px solid #fff; padding: 8px 10px; margin: 6px 0; cursor: pointer; background: #14205e;
+    box-shadow: 3px 3px 0 #000; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .hill:hover { background: #ffe438; color: #0d1747; }
+  .hill b { font-size: 17px; }
+  label { display: block; margin: 8px 0 3px; color: #9fd3ff; }
+  input[type=text], select { font: bold 15px "Courier New", monospace; padding: 5px; background: #0a1030;
+    color: #fff; border: 2px solid #fff; width: 100%; }
+  input[type=range] { width: 100%; }
+  .chk { display: flex; align-items: center; gap: 8px; margin: 4px 0; cursor: pointer; }
+  .swatch { width: 28px; height: 28px; border: 2px solid #fff; display: inline-block; cursor: pointer; margin: 2px; }
+  .swatch.sel { outline: 3px solid #ffe438; outline-offset: 1px; }
+  kbd { background: #fff; color: #0d1747; padding: 0 5px; border-radius: 2px; font-weight: bold; }
+
+  /* ---------- Odtwarzacz YouTube (disco polo) ---------- */
+  #yt { position: fixed; right: 10px; bottom: 10px; z-index: 30; width: 240px; background: #0d1747;
+    border: 2px solid #fff; box-shadow: 4px 4px 0 #000; font-size: 11px; padding: 6px; }
+  #yt .ttl { color: #ffe438; font-weight: bold; display: flex; justify-content: space-between; }
+  #ytWrap { width: 224px; height: 126px; background: #000; margin-top: 4px; overflow: hidden; }
+  #yt.min #ytWrap { height: 0; }
+  #yt.min .ytx { display: none; }
+  #ytTrack { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #9fd3ff; margin: 4px 0; }
+  #yt button { font: bold 12px monospace; background: #1e2f86; color: #fff; border: 1px solid #fff; padding: 2px 6px; cursor: pointer; }
+  #yt button:hover { background: #ffe438; color: #0d1747; }
+  #yt input { width: 100%; font: 11px monospace; padding: 3px; background: #0a1030; color: #fff; border: 1px solid #fff; margin-top: 4px; }
+  #ytMsg { color: #ff9f6b; margin-top: 3px; }
+
+  /* ---------- Pasek powtórki ---------- */
+  #replayBar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 20; display: none;
+    background: #0d1747; border: 2px solid #fff; box-shadow: 4px 4px 0 #000; padding: 6px 10px; gap: 6px; align-items: center; }
+  #replayBar.on { display: flex; }
+  #replayBar button { font: bold 14px monospace; background: #1e2f86; color: #fff; border: 1px solid #fff; padding: 3px 8px; cursor: pointer; }
+  #replayBar button:hover { background: #ffe438; color: #0d1747; }
+  #rpSlider { width: 280px; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="scan"></div>
+
+<!-- Menu główne -->
+<div class="screen on" id="scrMenu"><div class="panel" style="min-width:460px">
+  <h1>SKI JUMP<br>DELUXE RETRO</h1>
+  <div class="sub">hołd dla legendarnego DSJ 2.1 · gracz: <b id="menuPlayer" style="color:#ffe438"></b></div>
+  <button class="btn" data-go="training">▶ Trening</button>
+  <button class="btn" data-go="tourSetup">🏆 Puchar Świata / Turniej</button>
+  <button class="btn" data-go="player">👤 Wybór gracza</button>
+  <button class="btn" data-go="records">📜 Rekordy skoczni</button>
+  <button class="btn" data-go="settings">⚙ Ustawienia</button>
+  <button class="btn" data-go="help">❓ Sterowanie</button>
+  <div class="muted" style="margin-top:10px;text-align:center">Mysz/Spacja – start, wybicie, telemark · ↑/↓ lub ruch myszy – sylwetka w locie</div>
+</div></div>
+
+<div class="screen" id="scrTraining"><div class="panel"><h2>Trening – wybierz skocznię</h2><div id="hillList"></div>
+  <button class="btn small" data-go="menu">◀ Wróć</button></div></div>
+
+<div class="screen" id="scrTourSetup"><div class="panel"><h2>Puchar Świata</h2>
+  <div class="muted">Wybierz skocznie (kolejność konkursów jak na liście). 2 serie, do finału awansuje najlepsza trzydziestka.</div>
+  <div id="tourHills" style="margin:8px 0"></div>
+  <label>Liczba rywali (boty AI)</label>
+  <select id="tourBots"><option>20</option><option>30</option><option selected>40</option><option>50</option></select>
+  <div class="row" style="margin-top:10px"><button class="btn small go" id="tourStart">▶ Start turnieju</button>
+  <button class="btn small" data-go="menu">◀ Wróć</button></div></div></div>
+
+<div class="screen" id="scrPlayer"><div class="panel"><h2>Wybór gracza</h2><div id="playerBox"></div></div></div>
+<div class="screen" id="scrRecords"><div class="panel"><h2>Rekordy skoczni</h2><div id="recBox"></div>
+  <div class="row"><button class="btn small" data-go="menu">◀ Wróć</button><button class="btn small warn" id="recReset">Resetuj rekordy</button></div></div></div>
+<div class="screen" id="scrSettings"><div class="panel"><h2>Ustawienia</h2><div id="setBox"></div>
+  <button class="btn small" data-go="menu">◀ Wróć</button></div></div>
+<div class="screen" id="scrHelp"><div class="panel"><h2>Sterowanie</h2>
+  <table>
+  <tr><td><kbd>Spacja</kbd> / <kbd>LPM</kbd></td><td>Na belce (zielone światło): odepchnięcie</td></tr>
+  <tr><td><kbd>Spacja</kbd> / <kbd>LPM</kbd></td><td>Na progu: wybicie – liczy się każda setna sekundy!</td></tr>
+  <tr><td><kbd>↑</kbd> / mysz w górę</td><td>Pochylenie do przodu (mniejszy kąt natarcia)</td></tr>
+  <tr><td><kbd>↓</kbd> / mysz w dół</td><td>Odchylenie do tyłu (większy kąt – hamuje)</td></tr>
+  <tr><td><kbd>Spacja</kbd> / <kbd>LPM</kbd></td><td>Przed zeskokiem: telemark (0,2–0,6 s przed śniegiem)</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>Pauza</td></tr>
+  <tr><td><kbd>←</kbd>/<kbd>→</kbd> <kbd>S</kbd> <kbd>P</kbd> <kbd>Enter</kbd></td><td>Powtórka: przewijanie, zwolnienie, pauza, pominięcie</td></tr>
+  </table>
+  <h3>Wskazówki</h3>
+  <div class="muted" style="line-height:1.5">• Utrzymuj wskaźnik sylwetki w zielonym polu – skoczek jest niestabilny i sam „ucieka”.<br>
+  • Za mocno do przodu = przekoziołkowanie. Za mocno do tyłu = hamowanie w powietrzu.<br>
+  • Wiatr pod narty (zielona strzałka) niesie dalej, ale odejmuje punkty. Wiatr w plecy – odwrotnie.<br>
+  • Lądowanie daleko za HS grozi upadkiem – zeskok się wypłaszcza!</div>
+  <button class="btn small" data-go="menu" style="margin-top:10px">◀ Wróć</button></div></div>
+
+<!-- Wynik skoku -->
+<div class="screen clear" id="scrResult"><div class="panel" id="resultBox" style="min-width:480px"></div></div>
+<!-- Tabele konkursu -->
+<div class="screen" id="scrStand"><div class="panel" id="standBox" style="min-width:640px"></div></div>
+<!-- Pauza -->
+<div class="screen" id="scrPause"><div class="panel"><h2>Pauza</h2>
+  <button class="btn" id="btnResume">▶ Wznów</button><button class="btn warn" id="btnQuit">✖ Menu główne</button></div></div>
+
+<!-- Pasek powtórki -->
+<div id="replayBar">
+  <button id="rpRestart" title="Od początku">⏮</button>
+  <button id="rpBack" title="Przewiń wstecz (←)">⏪</button>
+  <button id="rpPlay" title="Pauza (P)">⏸</button>
+  <button id="rpFwd" title="Przewiń (→)">⏩</button>
+  <button id="rpSlow" title="Zwolnienie (S)">🐢 1x</button>
+  <input type="range" id="rpSlider" min="0" max="1000" value="0">
+  <button id="rpSkip" title="Pomiń (Enter)">Pomiń ✖</button>
+</div>
+
+<!-- Odtwarzacz YouTube -->
+<div id="yt">
+  <div class="ttl"><span>♫ DISCO POLO RADIO</span><button id="ytMin" title="Zwiń/rozwiń">▾</button></div>
+  <div id="ytWrap"><div id="ytPlayer"></div></div>
+  <div id="ytTrack">Kliknij w grze, aby włączyć muzykę…</div>
+  <div class="row" style="gap:4px">
+    <button id="ytPlay" title="Play/Pauza">▶/❚❚</button>
+    <button id="ytNext" title="Następny utwór">⏭</button>
+    <button id="ytMute" title="Wycisz">🔊</button>
+  </div>
+  <div class="ytx"><input id="ytUrl" type="text" placeholder="Wklej link YouTube i Enter"><button id="ytLoad" style="margin-top:3px">▶ Załaduj link</button></div>
+  <div id="ytMsg"></div>
+</div>
+
+<script>
+"use strict";
+// ============================================================================
+// === PHYSICS START ===  (czysta logika – bez DOM, testowalna w Node.js)
+// ============================================================================
+const G = 9.81, DEG = Math.PI / 180, DT = 1 / 120;
+const AIR_K = 0.5 * 1.2 / 68;            // ½·ρ / masa skoczka (68 kg z nartami)
+const MU_INRUN = 0.022, INRUN_CDA = 0.15; // tarcie w torach i opór w pozycji najazdowej
+const AOA_OPT = 30;                      // optymalny kąt natarcia (stopnie)
+const AOA_INSTAB = 0.75;                 // niestabilność sylwetki – skoczek „ucieka” od optimum
+const LEAN_RATE = 80;                    // prędkość korekty sylwetki klawiszami (°/s)
+const TAKEOFF_V = 2.6, JUMP_WINDOW = 0.25; // prędkość wybicia (m/s) i okno czasowe (s)
+const GATE_STEP = 1.0;
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+const round1 = v => Math.round(v * 10) / 10;
+const round05 = v => Math.round(v * 2) / 2;
+
+/** Deterministyczny generator liczb losowych (do kalibracji i generowania scenerii). */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function randn(rng) { let u = 0; while (!u) u = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng()); }
+
+/** Powierzchnia nośna i oporu (Cx·A) w funkcji kąta natarcia – uproszczony model aerodynamiczny V-stylu. */
+function liftArea(a) { return 0.65 * Math.exp(-(((a - 36) / 26) ** 2)); }
+function dragArea(a) { const s = Math.sin(a * DEG); return 0.2 + 1.0 * s * s; }
+
+/** Definicje skoczni. alpha – kąt rozbiegu, gamma – kąt progu, beta – kąt zeskoku, s – wysokość progu. */
+const HILL_DEFS = [
+  { id: 'k50', name: 'Mała Krokiew', label: 'K-50 Treningowa', K: 50, HS: 56, beta: 33, alpha: 32, gamma: 10, s: 1.3, Lin: 62, mv: 2.4, kPts: 60, windBias: 0.1, windSd: 0.5, theme: 'day', rec: [57.5, 'Jan Wierchowski'] },
+  { id: 'k90', name: 'Średnia Krokiew', label: 'K-90 Średnia', K: 90, HS: 100, beta: 34.5, alpha: 34, gamma: 10.5, s: 2.2, Lin: 85, mv: 2.0, kPts: 60, windBias: 0.15, windSd: 0.6, theme: 'cloudy', rec: [101.5, 'Lars Haugen'] },
+  { id: 'k120', name: 'Wielka Krokiew', label: 'K-120 Duża', K: 120, HS: 134, beta: 35, alpha: 35, gamma: 11, s: 3.0, Lin: 105, mv: 1.8, kPts: 60, windBias: 0.2, windSd: 0.7, theme: 'sunset', rec: [136, 'Klaus Adler'] },
+  { id: 'k140', name: 'Lodowa Skała', label: 'K-140 Nordycka', K: 140, HS: 155, beta: 35.5, alpha: 36, gamma: 11, s: 3.2, Lin: 112, mv: 1.8, kPts: 60, windBias: 0.1, windSd: 0.8, theme: 'snowfall', rec: [157, 'Jure Kranjc'] },
+  { id: 'k185', name: 'Mamucia', label: 'K-185 Mamucia', K: 185, HS: 205, beta: 36.5, alpha: 37, gamma: 11, s: 3.8, Lin: 150, mv: 1.2, kPts: 120, windBias: 0.2, windSd: 0.9, theme: 'night', rec: [207.5, 'Johann Bakken'] },
+  { id: 'k250', name: 'Gigant', label: 'K-250 Gigant', K: 250, HS: 275, beta: 38, alpha: 38.5, gamma: 11.5, s: 4.5, Lin: 185, mv: 1.2, kPts: 120, windBias: 0.25, windSd: 1.0, theme: 'aurora', rec: [277.5, 'Stefan Huber'] },
+];
+
+/** Buduje geometrię skoczni: rozbieg (parametryzowany długością łuku s) i zeskok (długością łuku l = odległość). */
+function buildHill(def) {
+  const h = Object.assign({}, def);
+  const step = 0.25;
+  // --- rozbieg: prosta, łuk przejściowy, próg ---
+  const T = 4 + def.K * 0.015, R = 40 + def.K * 0.45;
+  const Lc = (def.alpha - def.gamma) * DEG * R;
+  const L1 = def.Lin - Lc - T;
+  const ip = []; let x = 0, y = 0;
+  const n = Math.round(def.Lin / step);
+  for (let i = 0; i <= n; i++) {
+    const s = i * step;
+    const a = s < L1 ? def.alpha : s < L1 + Lc ? def.alpha - ((s - L1) / Lc) * (def.alpha - def.gamma) : def.gamma;
+    ip.push({ s, x, y, a: a * DEG });
+    x += Math.cos(a * DEG) * step; y -= Math.sin(a * DEG) * step;
+  }
+  const ex = ip[n].x, ey = ip[n].y;
+  ip.forEach(p => { p.x -= ex; p.y -= ey; });
+  h.inrun = { pts: ip, step, len: n * step, L1, Lc, T };
+  // --- zeskok: bula, część stroma (do K), łuk do HS i wypłaszczenie, wybieg, przeciwstok ---
+  const K = def.K, HS = def.HS, b = def.beta, lP = 0.42 * K, R2 = 0.5 * K, flat = 0.45 * K + 70, counter = 30;
+  const phi0 = def.gamma + 3;
+  const total = HS + R2 + flat + counter;
+  const lp = []; x = 0; y = -def.s;
+  const m = Math.round(total / step);
+  for (let i = 0; i <= m; i++) {
+    const l = i * step; let p;
+    if (l < lP) p = phi0 + (b - phi0) * smooth(l / lP);
+    else if (l < K) p = b;
+    else if (l < HS) p = b - 3.5 * (l - K) / (HS - K);
+    else if (l < HS + R2) p = (b - 3.5) * (1 - smooth((l - HS) / R2));
+    else if (l < HS + R2 + flat) p = 0;
+    else p = -5;
+    lp.push({ l, x, y, a: p * DEG });
+    x += Math.cos(p * DEG) * step; y -= Math.sin(p * DEG) * step;
+  }
+  h.land = { pts: lp, step, len: m * step };
+  h.outrunL = HS + R2;
+  h.terrainAng = (def.alpha - 13) * DEG;
+  h.gateNo = 15;
+  return h;
+}
+/** Teren pod rozbiegiem (dla x<0) lub zeskok. */
+function terrainY(h, x) { return x < 0 ? -h.s + -x * Math.tan(h.terrainAng) : landAtX(h, x).y; }
+function interpPts(P, f) {
+  f = clamp(f, 0, P.length - 1.0001);
+  const i = Math.floor(f), t = f - i, a = P[i], b = P[i + 1];
+  return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), a: lerp(a.a, b.a, t), i };
+}
+function inrunAt(h, s) { return interpPts(h.inrun.pts, s / h.inrun.step); }
+function landAtL(h, l) { const p = interpPts(h.land.pts, l / h.land.step); p.l = clamp(l, 0, h.land.len); return p; }
+function landAtX(h, x) {
+  const P = h.land.pts;
+  if (x <= 0) return { x, y: P[0].y, a: P[0].a, l: 0 };
+  let lo = 0, hi = P.length - 1;
+  if (x >= P[hi].x) return { x, y: P[hi].y, a: P[hi].a, l: h.land.len };
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (P[mid].x <= x) lo = mid; else hi = mid; }
+  const t = (x - P[lo].x) / (P[hi].x - P[lo].x);
+  return { x, y: lerp(P[lo].y, P[hi].y, t), a: lerp(P[lo].a, P[hi].a, t), l: lerp(P[lo].l, P[hi].l, t) };
+}
+function gateS(h, gate) { return h.gateS + (h.gateNo - gate) * GATE_STEP; }
+
+/** Wiatr: wartość dodatnia = pod narty (czołowy), ujemna = w plecy. */
+function makeWind(base, gust, rng) {
+  const p1 = rng() * 6.28, p2 = rng() * 6.28;
+  const fn = t => clamp(base + gust * (0.6 * Math.sin(0.9 * t + p1) + 0.4 * Math.sin(2.3 * t + p2)), -4, 4);
+  fn.base = base;
+  return fn;
+}
+
+function newJumper(h, rng, windFn, turb) {
+  const p = inrunAt(h, h.gateS);
+  return {
+    phase: 'gate', s: h.gateS, v: 0, x: p.x, y: p.y, vx: 0, vy: 0, t: 0, wind: 0,
+    jumpUsed: false, pressT: null, takeoffT: null, q: 0, err: 0, noJump: false, vTake: 0,
+    aoa: AOA_OPT + 15, gust: 0, turb: turb || 0, flightT: 0, landPressT: null, prep: 0, blend: 0,
+    windSum: 0, windN: 0, devSum: 0, devN: 0, fwdTimer: 0, somersault: false, tumble: 0, hgt: 0,
+    contactT: null, landType: null, dist: null, l: 0, vn: 0, outT: 0, rag: null, ragT: 0,
+    events: [], rng, windFn, power: 1.05,
+  };
+}
+
+/** Wybicie: err = odchyłka czasowa od krawędzi progu (s). */
+function applyTakeoff(j, h, err, early) {
+  const q = clamp(1 - Math.pow(Math.abs(err) / JUMP_WINDOW, 1.5), 0, 1);
+  j.q = q; j.err = early ? -err : err; j.takeoffT = j.flightT;
+  if (early) { const f = 1 - 0.05 * (1 - q); j.vx *= f; j.vy *= f; } // za wczesne wybicie = utrata prędkości
+  const a = h.gamma * DEG, vj = TAKEOFF_V * j.power * (0.2 + 0.8 * q);
+  j.vx += Math.sin(a) * vj; j.vy += Math.cos(a) * vj;
+  j.aoa = AOA_OPT + 8 + (1 - q) * 14 + randn(j.rng) * 2.5;
+  j.events.push({ type: 'takeoff', q, err: j.err });
+}
+
+/** Jeden krok fizyki. inp = { action, lean (-1..1), dAoa (stopnie, z myszy) } */
+function stepJumper(j, h, inp, dt) {
+  j.t += dt;
+  const w = j.windFn(j.t); j.wind = w;
+  if (j.phase === 'inrun') {
+    if (inp.action && !j.jumpUsed) { j.jumpUsed = true; j.pressT = j.t; j.events.push({ type: 'press' }); }
+    let p = inrunAt(h, j.s);
+    const vr = j.v + w * Math.cos(p.a);
+    const acc = G * Math.sin(p.a) - MU_INRUN * G * Math.cos(p.a) - AIR_K * INRUN_CDA * vr * Math.abs(vr);
+    j.v = Math.max(0, j.v + acc * dt); j.s += j.v * dt;
+    if (j.s >= h.inrun.len) {
+      j.s = h.inrun.len; const a = h.gamma * DEG;
+      j.x = 0; j.y = 0; j.vx = j.v * Math.cos(a); j.vy = -j.v * Math.sin(a); j.vTake = j.v;
+      j.phase = 'flight'; j.flightT = 0;
+      j.events.push({ type: 'edge' });
+      if (j.pressT != null) applyTakeoff(j, h, j.t - j.pressT, true);
+    } else { p = inrunAt(h, j.s); j.x = p.x; j.y = p.y; }
+  } else if (j.phase === 'flight') stepFlight(j, h, inp, dt, w);
+  else if (j.phase === 'outrun') {
+    j.outT += dt;
+    const p = landAtL(h, j.l);
+    const brake = j.outT > 0.8 ? 4.5 : 0;
+    const acc = G * Math.sin(p.a) - 0.03 * G * Math.cos(p.a) - AIR_K * 0.5 * j.v * j.v - brake;
+    j.v = Math.max(0, j.v + acc * dt);
+    j.l = Math.min(h.land.len - 1, j.l + j.v * dt);
+    const q = landAtL(h, j.l); j.x = q.x; j.y = q.y;
+    if ((j.v < 0.3 && j.outT > 1.5) || j.l >= h.land.len - 1.5) { j.phase = 'stopped'; j.events.push({ type: 'stop' }); }
+  } else if (j.phase === 'crash') {
+    j.ragT += dt;
+    const moving = stepRag(j.rag, h, dt);
+    j.x = j.rag.b.x; j.y = j.rag.b.y;
+    if ((!moving && j.ragT > 1.5) || j.ragT > 6) { j.phase = 'stopped'; j.events.push({ type: 'stop' }); }
+  }
+}
+
+function stepFlight(j, h, inp, dt, w) {
+  j.flightT += dt;
+  let act = inp.action;
+  // spóźnione wybicie (już w powietrzu) lub jego brak
+  if (!j.jumpUsed) {
+    if (act) { act = false; j.jumpUsed = true; j.pressT = j.t; applyTakeoff(j, h, j.flightT, false); }
+    else if (j.flightT >= JUMP_WINDOW) {
+      j.jumpUsed = true; j.noJump = true; j.q = 0; j.err = JUMP_WINDOW; j.takeoffT = j.flightT; j.aoa = AOA_OPT + 22;
+      j.events.push({ type: 'nojump' });
+    }
+  }
+  // przygotowanie do lądowania (telemark)
+  if (act && j.takeoffT != null && j.landPressT == null && j.flightT - j.takeoffT > 0.15) {
+    j.landPressT = j.flightT; j.aoaAtPress = j.aoa; j.events.push({ type: 'prep' });
+  }
+  j.blend = j.takeoffT == null ? 0 : clamp((j.flightT - j.takeoffT) / 0.45, 0, 1);
+  j.prep = j.landPressT == null ? 0 : clamp((j.flightT - j.landPressT) / 0.25, 0, 1);
+  if (j.somersault) j.tumble -= 7 * dt;
+  else if (j.takeoffT != null) {
+    const c = 1 - j.prep;
+    j.gust += -j.gust * 1.5 * dt + randn(j.rng) * j.turb * Math.sqrt(dt) * 2; // turbulencje
+    j.aoa += ((inp.lean || 0) * LEAN_RATE * c + AOA_INSTAB * (j.aoa - AOA_OPT) * j.blend * c + j.gust * c) * dt + (inp.dAoa || 0) * c;
+    if (j.prep > 0) j.aoa = lerp(j.aoa, 42, Math.min(1, dt * 5 * j.prep));
+    j.aoa = clamp(j.aoa, -15, 85);
+    // zbyt mocne pochylenie do przodu => przekoziołkowanie
+    if (j.aoa < 6 && j.blend > 0.5 && j.prep === 0) {
+      j.fwdTimer += dt;
+      if (j.fwdTimer > 0.3) { j.somersault = true; j.events.push({ type: 'somersault' }); }
+    } else j.fwdTimer = Math.max(0, j.fwdTimer - dt);
+    if (j.blend >= 1 && j.prep === 0) { j.devSum += Math.abs(j.aoa - AOA_OPT); j.devN++; }
+  }
+  // aerodynamika: prędkość względem powietrza (wiatr czołowy = powietrze płynie w stronę -x)
+  const rx = j.vx + w, ry = j.vy, V = Math.hypot(rx, ry) || 1e-6;
+  const dx = rx / V, dy = ry / V, lx = -dy, ly = dx;
+  let CL = j.blend * liftArea(j.aoa), CD = lerp(0.32, dragArea(j.aoa), j.blend);
+  if (j.somersault) { CL = 0; CD = 0.5; }
+  CL *= 1 - 0.45 * j.prep; CD += 0.22 * j.prep;
+  const F = AIR_K * V * V;
+  j.vx += F * (CL * lx - CD * dx) * dt;
+  j.vy += (F * (CL * ly - CD * dy) - G) * dt;
+  j.x += j.vx * dt; j.y += j.vy * dt;
+  j.windSum += w; j.windN++;
+  const g = landAtX(h, j.x);
+  j.hgt = j.y - g.y;
+  if (j.y <= g.y && j.flightT > 0.02) resolveLanding(j, h, g);
+}
+
+/** Kontakt ze śniegiem – rozstrzyga typ lądowania. */
+function resolveLanding(j, h, g) {
+  j.y = g.y; j.contactT = j.flightT;
+  const nx = Math.sin(g.a), ny = Math.cos(g.a), tx = Math.cos(g.a), ty = -Math.sin(g.a);
+  const vn = -(j.vx * nx + j.vy * ny), vt = j.vx * tx + j.vy * ty;
+  j.vn = vn; j.l = g.l; j.dist = Math.floor(g.l * 2) / 2; j.vLand = Math.hypot(j.vx, j.vy);
+  const impact = Math.atan2(vn, vt) / DEG;
+  const tp = j.landPressT == null ? null : j.flightT - j.landPressT;
+  j.tp = tp;
+  let type;
+  const overHS = (g.l - h.HS) / h.HS;   // lądowanie daleko za HS = płaski teren = upadek
+  if (j.somersault || tp == null || j.aoaAtPress < 8 || vn > 10.8 || impact > 24 || overHS > 0.08 || j.forceFall) type = 'fall';
+  else if (tp < 0.07 || vn > 9.6 || overHS > 0.04) type = 'twoleg';
+  else type = 'telemark';
+  j.landType = type;
+  if (type === 'fall') {
+    j.phase = 'crash';
+    const r = j.rng, sk = Math.atan2(j.vy, j.vx);
+    j.rag = {
+      b: { x: j.x, y: j.y + 0.4, vx: j.vx * 0.85, vy: j.vy * 0.4 + 2.5, a: sk, w: -5 - r() * 6, r: 0.35, e: 0.35, fr: 1.4 },
+      s: [
+        { x: j.x + 0.3, y: j.y + 0.1, vx: j.vx * 1.02, vy: j.vy * 0.3 + 3 + r() * 3, a: sk, w: 6 + r() * 10, r: 0.05, e: 0.4, fr: 0.5 },
+        { x: j.x - 0.3, y: j.y + 0.1, vx: j.vx * 0.95, vy: j.vy * 0.3 + 2 + r() * 4, a: sk, w: -8 - r() * 10, r: 0.05, e: 0.4, fr: 0.6 },
+      ],
+    };
+    j.events.push({ type: 'crash' });
+  } else {
+    j.phase = 'outrun'; j.v = Math.max(3, vt); j.outT = 0;
+    j.events.push({ type: 'land', landType: type });
+  }
+}
+
+/** Prosty ragdoll: ciało i dwie narty jako osobne bryły odbijające się od zeskoku. Zwraca true, gdy coś się rusza. */
+function stepRag(r, h, dt) {
+  let moving = false;
+  for (const o of [r.b, r.s[0], r.s[1]]) {
+    o.vy -= G * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.a += o.w * dt;
+    const g = landAtX(h, o.x);
+    if (o.y < g.y + o.r) {
+      o.y = g.y + o.r;
+      const nx = Math.sin(g.a), ny = Math.cos(g.a), tx = Math.cos(g.a), ty = -Math.sin(g.a);
+      let vn = o.vx * nx + o.vy * ny;
+      if (vn < 0) vn = -vn * o.e;
+      const vt = (o.vx * tx + o.vy * ty) * Math.max(0, 1 - o.fr * dt);
+      o.vx = tx * vt + nx * vn; o.vy = ty * vt + ny * vn;
+      if (o === r.b) o.w = lerp(o.w, -vt / 0.7, Math.min(1, dt * 4));         // ciało koziołkuje
+      else { o.w *= Math.max(0, 1 - 3 * dt); if (Math.abs(vn) < 0.5) o.a = lerp(o.a, -g.a, Math.min(1, dt * 6)); }
+    }
+    if (Math.hypot(o.vx, o.vy) > 0.6) moving = true;
+  }
+  return moving;
+}
+
+/** Sterownik AI (boty i kalibracja). */
+function makeController(p) {
+  let leanHold = 0, nextReact = 0;
+  return (j, h) => {
+    const inp = { action: false, lean: 0, dAoa: 0 };
+    if (j.phase === 'inrun' && !j.jumpUsed && p.timing > 0) {
+      const tte = (h.inrun.len - j.s) / Math.max(1, j.v);
+      if (tte <= Math.max(p.timing, DT)) inp.action = true;
+    }
+    if (j.phase === 'flight') {
+      if (!j.jumpUsed) { if (j.flightT >= Math.max(0, -p.timing)) inp.action = true; }
+      else if (j.landPressT == null && !p.noLand && j.takeoffT != null && j.flightT - j.takeoffT > 0.2) {
+        const g = landAtX(h, j.x), hgt = j.y - g.y, hdot = j.vy + j.vx * Math.tan(g.a);
+        if (hdot < 0 && hgt / -hdot <= p.tLand) inp.action = true;
+      }
+      if (j.flightT >= nextReact) { nextReact = j.flightT + p.react; leanHold = clamp(-(j.aoa - p.aoaT) * p.kp, -1, 1); }
+      inp.lean = leanHold;
+    }
+    return inp;
+  };
+}
+/** Parametry bota na podstawie umiejętności (0..1). */
+function botParams(skill, rng) {
+  const sd = 0.012 + (1 - skill) * 0.07;
+  return {
+    timing: 0.012 + randn(rng) * sd,
+    aoaT: AOA_OPT + randn(rng) * (1 - skill) * 8 + (1 - skill) * 6,
+    power: 0.62 + 0.4 * skill + randn(rng) * 0.04,
+    kp: 0.25 + 0.3 * skill, react: 0.05 + (1 - skill) * 0.12,
+    tLand: 0.2 + rng() * 0.3, noLand: rng() < (1 - skill) * 0.05,
+  };
+}
+/** Symulacja skoku bez renderowania – do momentu kontaktu ze śniegiem. */
+function simulateJump(h, ctrl, windFn, rng, turb, power) {
+  const j = newJumper(h, rng, windFn, turb); j.phase = 'inrun';
+  if (power) j.power = power;
+  for (let i = 0; i < 120 * 40; i++) {
+    stepJumper(j, h, ctrl(j, h), DT);
+    if (j.contactT != null) break;
+  }
+  if (j.dist == null) { j.dist = 0; j.landType = 'fall'; }
+  return j;
+}
+/** Kalibracja belki: idealny skok przy zerowym wietrze ląduje ok. K + 55% odległości K–HS. */
+function calibrateHill(h) {
+  const target = h.K + 0.55 * (h.HS - h.K);
+  let lo = 1, hi = h.inrun.L1 - 2;
+  for (let it = 0; it < 26; it++) {
+    const mid = (lo + hi) / 2; h.gateS = mid;
+    const j = simulateJump(h, makeController({ timing: 0.004, aoaT: AOA_OPT, kp: 0.4, react: 0, tLand: 0.3 }), () => 0, mulberry32(1), 0);
+    if (j.l > target) lo = mid; else hi = mid;
+  }
+  h.gateS = (lo + hi) / 2;
+  h.targetDist = target;
+}
+
+/** Punktacja zgodna z zasadami: odległość względem K, 5 sędziów (odrzucane skrajne), rekompensata za wiatr. */
+function scoreJump(h, j, rng) {
+  const dist = j.dist;
+  let ded = (1 - j.q) * 2.0;
+  const avgDev = j.devN ? j.devSum / j.devN : 15;
+  ded += Math.min(3, avgDev / 5);
+  if (j.landType === 'telemark') { if (j.tp > 1.2) ded += 0.5; if (j.tp < 0.15) ded += 0.5; }
+  else if (j.landType === 'twoleg') ded += 2.5;
+  else if (j.landType === 'fall') ded += 9;
+  if (dist > h.HS) ded += Math.min(2, (dist - h.HS) * 0.08);
+  if (j.vn > 5.5 && j.landType !== 'fall') ded += 0.5;
+  const notes = [];
+  for (let i = 0; i < 5; i++) notes.push(clamp(round05(20 - ded + randn(rng) * 0.4), 0, 20));
+  let iMin = 0, iMax = 0;
+  notes.forEach((n, i) => { if (n < notes[iMin]) iMin = i; if (n > notes[iMax]) iMax = i; });
+  if (iMin === iMax) iMax = (iMin + 1) % 5;
+  const style = round1(notes.reduce((s, n, i) => (i === iMin || i === iMax ? s : s + n), 0));
+  const windAvg = j.windN ? j.windSum / j.windN : 0;
+  const hf = h.mv * (h.K - 36) / 20;
+  const windComp = round1(windAvg > 0 ? -windAvg * hf : -windAvg * hf * 1.21);
+  const distPts = round1(h.kPts + (dist - h.K) * h.mv);
+  const total = Math.max(0, round1(distPts + style + windComp));
+  return { dist, notes, dropped: [iMin, iMax], style, windAvg, windComp, distPts, total, landType: j.landType, q: j.q, err: j.err };
+}
+// === PHYSICS END ===
+
+// ============================================================================
+// === PAMIĘĆ (localStorage) I USTAWIENIA ===
+// ============================================================================
+const Store = {
+  get(k, d) { try { const v = localStorage.getItem('dsjr_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('dsjr_' + k, JSON.stringify(v)); } catch (e) { /* tryb prywatny – ignoruj */ } },
+};
+const SET = Object.assign({ sfx: 0.7, music: true, musicVol: 40, wind: 2, mouseSens: 1, autoReplay: true, botLevel: 1, meter: true }, Store.get('settings', {}));
+const WIND_FACTORS = [0, 0.5, 1, 1.7];
+const windFactor = () => WIND_FACTORS[SET.wind];
+let PROFILES = Store.get('profiles', [{ name: 'Gracz', country: 'POL', suit: '#e3262e', helmet: '#ffffff', jumps: 0, pb: {} }]);
+let CUR_PROFILE = clamp(Store.get('curProfile', 0), 0, PROFILES.length - 1);
+const PLAYER = () => PROFILES[CUR_PROFILE];
+const saveProfiles = () => { Store.set('profiles', PROFILES); Store.set('curProfile', CUR_PROFILE); };
+function getRecords() {
+  const r = Store.get('records', {});
+  HILL_DEFS.forEach(d => { if (!r[d.id]) r[d.id] = { d: d.rec[0], name: d.rec[1], date: '2001-03-18', official: true }; });
+  return r;
+}
+
+// ============================================================================
+// === SYNTEZATOR DŹWIĘKÓW (Web Audio API – wszystko generowane programowo) ===
+// ============================================================================
+const Snd = {
+  ctx: null, master: null, nb: null, ski: null, wind: null,
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const c = (this.ctx = new AC());
+    this.master = c.createGain(); this.master.gain.value = SET.sfx; this.master.connect(c.destination);
+    const len = c.sampleRate * 2, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.nb = b;
+    this.ski = this.loopNoise('bandpass', 1500, 0.6);  // szum nart w torach
+    this.wind = this.loopNoise('bandpass', 500, 5);    // świst powietrza w locie
+  },
+  loopNoise(type, f, q) {
+    const c = this.ctx, s = c.createBufferSource(); s.buffer = this.nb; s.loop = true;
+    const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+    const g = c.createGain(); g.gain.value = 0;
+    s.connect(fl); fl.connect(g); g.connect(this.master); s.start();
+    return { s, fl, g };
+  },
+  setVol(v) { if (this.master) this.master.gain.value = v; },
+  setLoops(ski, wind, windF) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.ski.g.gain.setTargetAtTime(ski, t, 0.06);
+    this.wind.g.gain.setTargetAtTime(wind, t, 0.15);
+    this.wind.fl.frequency.setTargetAtTime(windF, t, 0.2);
+  },
+  burst(dur, type, f, q, gain, when = 0, attack = 0.005, f2 = null) {
+    const c = this.ctx; if (!c) return;
+    const t = c.currentTime + when;
+    const s = c.createBufferSource(); s.buffer = this.nb;
+    const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); fl.Q.value = q;
+    if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(fl); fl.connect(g); g.connect(this.master);
+    s.start(t, Math.random() * 0.9); s.stop(t + dur + 0.05);
+  },
+  tone(f, dur, type = 'sine', gain = 0.2, when = 0, f2 = null, vib = 0) {
+    const c = this.ctx; if (!c) return;
+    const t = c.currentTime + when;
+    const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.02);
+    g.gain.setValueAtTime(gain, t + Math.max(0.03, dur - 0.08)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    if (vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 6 + Math.random() * 4; lg.gain.value = vib; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur); }
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.05);
+  },
+  click() { this.tone(660, 0.05, 'square', 0.05); },
+  beep(f) { this.tone(f, 0.18, 'square', 0.08); },
+  whoosh() { this.burst(0.45, 'bandpass', 500, 1.5, 0.5, 0, 0.02, 3500); },
+  land() { this.burst(0.35, 'lowpass', 900, 0.5, 0.9); this.tone(110, 0.25, 'sine', 0.45, 0, 45); this.burst(0.6, 'highpass', 2500, 0.5, 0.25, 0.05); },
+  crash() {
+    for (let i = 0; i < 7; i++) this.burst(0.15 + Math.random() * 0.3, 'lowpass', 300 + Math.random() * 1500, 0.8, 0.7, i * 0.08);
+    for (let i = 0; i < 6; i++) this.tone(250 + Math.random() * 600, 0.05, 'square', 0.07, 0.05 + i * 0.1); // klekot nart
+  },
+  /** Oklaski: setki krótkich „klaśnięć” + szum tłumu. */
+  applause(intensity = 1, dur = 3) {
+    if (!this.ctx) return;
+    const n = Math.floor(70 * dur * intensity);
+    for (let i = 0; i < n; i++) {
+      const w = Math.random() * dur * (Math.random() < 0.7 ? 0.6 : 1);
+      this.burst(0.02 + Math.random() * 0.03, 'bandpass', 900 + Math.random() * 2200, 1.2, 0.05 + Math.random() * 0.12 * intensity, w, 0.002);
+    }
+    this.burst(dur, 'lowpass', 700, 0.7, 0.18 * intensity, 0, 0.4);
+    if (intensity > 0.7) for (let i = 0; i < 3; i++) this.tone(233 + i * 3, 0.6, 'sawtooth', 0.025, 0.3 + i * 0.5); // trąbki kibiców
+  },
+  /** Gwizdy i jęk zawodu publiczności. */
+  whistles(n = 5) {
+    for (let i = 0; i < n; i++) {
+      const f = 1900 + Math.random() * 1300;
+      this.tone(f, 0.35 + Math.random() * 0.6, 'sine', 0.05, Math.random() * 1.4, f * (0.75 + Math.random() * 0.3), 50);
+    }
+    this.burst(1.2, 'lowpass', 400, 1, 0.2, 0, 0.2, 250);
+    this.tone(200, 1.0, 'sawtooth', 0.02, 0, 140);
+  },
+  fanfare() {
+    const N = [392, 523.25, 659.25, 783.99, 0, 659.25, 783.99, 1046.5];
+    const D = [0.15, 0.15, 0.15, 0.3, 0.08, 0.15, 0.15, 0.8];
+    let t = 0;
+    N.forEach((f, i) => {
+      if (f) { this.tone(f, D[i], 'square', 0.07, t); this.tone(f * 1.005, D[i], 'sawtooth', 0.05, t); this.tone(f / 2, D[i], 'triangle', 0.08, t); }
+      t += D[i];
+    });
+  },
+};
+
+// ============================================================================
+// === MUZYKA – YouTube IFrame Player API (playlista disco polo) ===
+// ============================================================================
+const Music = {
+  player: null, ready: false, idx: 0, muted: false, started: false, errors: 0, playlistMode: false,
+  list: [
+    { id: 'cxtnot8lY4U', t: 'Akcent – Przez Twe Oczy Zielone' },
+    { id: 'c2i4h7Q-8sA', t: 'Boys – Jesteś Szalona' },
+    { id: 'JvxG3zl_WhU', t: 'Weekend – Ona Tańczy Dla Mnie' },
+    { id: 'MWilsN_5Y-s', t: 'Akcent – Przekorny Los' },
+    { id: 'jO3DvsPzMww', t: 'Boys – Wolność' },
+    { id: '-4whT9hzRTA', t: 'Classic – Zakochaj Się' },
+    { id: 'XTyo1LFSzIM', t: 'Defis & Marcin Miller – Zakochane Oczy' },
+    { id: 'zeTFCNhd2Hk', t: 'Top One – Ciao Italia' },
+  ],
+  $(id) { return document.getElementById(id); },
+  msg(t) { this.$('ytMsg').textContent = t || ''; },
+  load() {
+    this.idx = Math.floor(Math.random() * this.list.length);
+    if (location.protocol === 'file:') this.msg('Tip: jeśli YouTube pokaże błąd, uruchom grę przez serwer, np. python3 -m http.server');
+    window.onYouTubeIframeAPIReady = () => {
+      try {
+        const pv = { playsinline: 1, controls: 0, rel: 0, modestbranding: 1, iv_load_policy: 3 };
+        if (location.protocol.startsWith('http')) pv.origin = location.origin;
+        this.player = new YT.Player('ytPlayer', {
+          width: 224, height: 126, videoId: this.list[this.idx].id, playerVars: pv,
+          events: {
+            onReady: () => { this.ready = true; this.player.setVolume(SET.musicVol); this.showTitle(); if (this.started && SET.music) this.play(); },
+            onStateChange: e => {
+              if (e.data === 0) this.next();          // koniec utworu
+              if (e.data === 1) { this.errors = 0; this.showTitle(); }
+            },
+            onError: () => {                          // np. blokada osadzania – przejdź dalej
+              this.errors++;
+              if (this.errors < this.list.length) this.next();
+              else this.msg('YouTube nie pozwala odtworzyć utworów (spróbuj przez http://localhost).');
+            },
+          },
+        });
+      } catch (e) { this.msg('Nie udało się uruchomić odtwarzacza YouTube.'); }
+    };
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = () => this.msg('Brak połączenia z YouTube – gra działa bez muzyki.');
+    document.head.appendChild(s);
+    this.bindUI();
+  },
+  showTitle() {
+    let t = this.playlistMode ? '' : this.list[this.idx].t;
+    try { const d = this.player.getVideoData(); if (d && d.title) t = d.title; } catch (e) { /* brak danych */ }
+    this.$('ytTrack').textContent = '♪ ' + t;
+  },
+  /** Wywoływane przy pierwszej interakcji gracza (obejście blokady autoplay). */
+  userStarted() { if (this.started) return; this.started = true; if (this.ready && SET.music) this.play(); },
+  play() { if (this.ready) { this.player.playVideo(); } },
+  toggle() {
+    if (!this.ready) return;
+    if (this.player.getPlayerState() === 1) { this.player.pauseVideo(); SET.music = false; } else { this.player.playVideo(); SET.music = true; }
+    Store.set('settings', SET);
+  },
+  next() {
+    if (!this.ready) return;
+    if (this.playlistMode) { this.player.nextVideo(); return; }
+    this.idx = (this.idx + 1) % this.list.length;
+    this.player.loadVideoById(this.list[this.idx].id);
+    this.showTitle();
+  },
+  mute() {
+    if (!this.ready) return;
+    this.muted = !this.muted;
+    if (this.muted) this.player.mute(); else this.player.unMute();
+    this.$('ytMute').textContent = this.muted ? '🔇' : '🔊';
+  },
+  setVolume(v) { SET.musicVol = v; if (this.ready) this.player.setVolume(v); },
+  loadUrl(url) {
+    url = (url || '').trim(); if (!url) return;
+    const list = url.match(/[?&]list=([\w-]+)/);
+    const vid = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || (/^[\w-]{11}$/.test(url) ? [0, url] : null);
+    if (!this.ready) { this.msg('Odtwarzacz jeszcze się ładuje…'); return; }
+    this.errors = 0;
+    if (vid) {
+      this.playlistMode = false;
+      this.list.splice(this.idx + 1, 0, { id: vid[1], t: 'Twój utwór' });
+      this.idx++; this.player.loadVideoById(vid[1]); this.msg('');
+    } else if (list) {
+      this.playlistMode = true; this.player.loadPlaylist({ list: list[1], listType: 'playlist' }); this.msg('');
+    } else { this.msg('Nie rozpoznano linku YouTube.'); return; }
+    SET.music = true; this.started = true;
+  },
+  bindUI() {
+    const b = (id, fn) => this.$(id).addEventListener('click', e => { e.stopPropagation(); Snd.init(); this.started = true; fn(); e.currentTarget.blur(); });
+    b('ytPlay', () => this.toggle());
+    b('ytNext', () => this.next());
+    b('ytMute', () => this.mute());
+    b('ytMin', () => { this.$('yt').classList.toggle('min'); });
+    b('ytLoad', () => this.loadUrl(this.$('ytUrl').value));
+    this.$('ytUrl').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { this.loadUrl(e.target.value); e.target.blur(); } });
+  },
+};
+
+// ============================================================================
+// === RENDERER (Canvas 2D) – scenografia, skocznia, skoczek, HUD ===
+// ============================================================================
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const R = { t: 0, sc: 10, cam: { x: 0, y: 0, z: 1 }, pose: null, parts: [], flakes: [], scenes: {} };
+const BASE_SC = () => H / 62;                    // piksele na metr przy zoomie 1
+const w2sx = x => (x - R.cam.x) * R.sc + W / 2;
+const w2sy = y => H / 2 - (y - R.cam.y) * R.sc;
+
+/** Palety kolorów dla motywów pogody / pory dnia. */
+const THEMES = {
+  day:      { sky: ['#2f6fd0', '#a9dbff'], mt: ['#8da4c8', '#6a83aa'], mtSnow: '#eef6ff', forest: '#1d4a2c', snow: '#f5f9ff', snowDark: '#c9d8ea', sun: '#fff6b0', clouds: 4 },
+  cloudy:   { sky: ['#6d7b8f', '#c4ced8'], mt: ['#8794a6', '#6c7a8c'], mtSnow: '#e3e9ef', forest: '#2b4535', snow: '#eef2f6', snowDark: '#c3ccd7', clouds: 10 },
+  sunset:   { sky: ['#2a1c55', '#ff8a3c'], mt: ['#6b4a78', '#4a3260'], mtSnow: '#ffc9a8', forest: '#241a33', snow: '#ffe9dc', snowDark: '#d9b3ad', sun: '#ffb347', clouds: 3 },
+  snowfall: { sky: ['#56667c', '#b6c3d1'], mt: ['#8090a5', '#67778c'], mtSnow: '#e6edf4', forest: '#2a3f36', snow: '#f0f4f8', snowDark: '#c2ccd8', clouds: 8, snowing: true },
+  night:    { sky: ['#01030f', '#162452'], mt: ['#1b2444', '#121a33'], mtSnow: '#55648f', forest: '#0a140f', snow: '#dfe8ff', snowDark: '#94a5c8', moon: true, stars: true, lights: true },
+  aurora:   { sky: ['#00020a', '#0a2036'], mt: ['#152437', '#0d1828'], mtSnow: '#4f7088', forest: '#06110d', snow: '#d9f0ff', snowDark: '#8fb0c6', stars: true, aurora: true, lights: true, moon: true },
+};
+
+/** Generuje (raz na skocznię) dekoracje: drzewa, flagi, kibiców, banery, gwiazdy. */
+function getScene(h) {
+  if (R.scenes[h.id]) return R.scenes[h.id];
+  const rng = mulberry32(h.K * 7919);
+  const top = h.inrun.pts[0], end = h.land.pts[h.land.pts.length - 1];
+  const sc = { trees: [], flags: [], crowd: [], banners: [], stars: [], clouds: [], lights: [] };
+  for (let x = top.x - 160; x < end.x + 120; x += 2 + rng() * 6) {
+    if (x > -2 && x < h.outrunL * 0.9 && rng() < 0.55) continue; // rzadziej przy zeskoku
+    sc.trees.push({ x, dy: rng() * 6 - 1, s: 5 + rng() * 7, c: rng() });
+  }
+  // chorągiewki wiatru na zeskoku i przy progu
+  for (let l = 0.25 * h.K; l <= h.HS + 15; l += Math.max(10, h.K / 6)) sc.flags.push({ l, c: sc.flags.length % 2 });
+  sc.flags.push({ inrun: true, s: h.inrun.len - 12, c: 0 }, { inrun: true, s: h.inrun.len * 0.45, c: 1 });
+  // kibice: trybuna na płaskim wybiegu
+  const l0 = h.outrunL + 8, l1 = h.outrunL + 0.45 * h.K + 55;
+  const cols = ['#e3262e', '#ffffff', '#1f5fd1', '#ffd400', '#1d9a3a', '#ff7f11', '#8e44ad', '#111'];
+  for (let row = 0; row < 7; row++) {
+    for (let l = l0; l < l1; l += 0.75 + rng() * 0.5) {
+      if (rng() < 0.12) continue;
+      sc.crowd.push({ l, row, c: cols[Math.floor(rng() * cols.length)], ph: rng() * 6.28, flag: rng() < 0.08, hat: rng() < 0.3 ? cols[Math.floor(rng() * 4)] : null });
+    }
+  }
+  const texts = ['POLSKA', 'DISCO POLO FM', 'DSJ 2.1', 'BIGOS TEAM', 'KIBICE!', 'ZAKOPANE', 'HOP SIUP', 'GO GO GO'];
+  for (let l = l0 + 3, i = 0; l < l1 - 8; l += 14, i++) sc.banners.push({ l, t: texts[i % texts.length], c: i % 3 });
+  for (let i = 0; i < 160; i++) sc.stars.push({ x: rng(), y: rng() * 0.7, r: rng() * 1.4 + 0.3, p: rng() * 6.28 });
+  for (let i = 0; i < 14; i++) sc.clouds.push({ x: rng() * 3000, y: 0.05 + rng() * 0.35, w: 80 + rng() * 200, p: 0.03 + rng() * 0.06 });
+  for (let l = 0.3 * h.K; l < h.HS + 40; l += h.K / 3) sc.lights.push(l);
+  sc.judgeL = 0.62 * h.K;
+  R.scenes[h.id] = sc;
+  return sc;
+}
+
+/** Pozy skoczka (w układzie nart, metry, oś Y w górę, kostka w (0,0)). */
+const POSES = {
+  sit:      { a1: [0, .1], k1: [.32, .45], a2: [0, .1], k2: [.3, .43], hp: [-.12, .55], sh: [-.02, 1.12], hd: [.05, 1.35], h1: [.3, .72], h2: [.28, .7] },
+  crouch:   { a1: [0, .1], k1: [.42, .4], a2: [0, .1], k2: [.4, .38], hp: [-.12, .58], sh: [.5, .78], hd: [.73, .84], h1: [-.28, .5], h2: [-.22, .47] },
+  extend:   { a1: [0, .1], k1: [.3, .55], a2: [0, .1], k2: [.28, .53], hp: [.25, 1.0], sh: [.85, 1.35], hd: [1.07, 1.45], h1: [.15, .85], h2: [.2, .8] },
+  flight:   { a1: [0, .08], k1: [.42, .28], a2: [0, .08], k2: [.42, .24], hp: [.85, .45], sh: [1.45, .68], hd: [1.7, .76], h1: [.75, .3], h2: [.8, .26] },
+  prep:     { a1: [0, .1], k1: [.32, .5], a2: [0, .1], k2: [.3, .48], hp: [.2, .98], sh: [.55, 1.5], hd: [.62, 1.74], h1: [1.0, 1.25], h2: [-.2, 1.3] },
+  telemark: { a1: [.38, .1], k1: [.55, .5], a2: [-.42, .1], k2: [-.28, .32], hp: [.05, .78], sh: [.2, 1.32], hd: [.25, 1.56], h1: [.75, 1.25], h2: [-.5, 1.2] },
+  twoleg:   { a1: [0, .1], k1: [.38, .45], a2: [0, .1], k2: [.36, .43], hp: [0, .75], sh: [.35, 1.28], hd: [.43, 1.52], h1: [.75, .95], h2: [.7, .9] },
+  stand:    { a1: [0, .1], k1: [.08, .58], a2: [0, .1], k2: [.06, .56], hp: [0, 1.0], sh: [.05, 1.55], hd: [.08, 1.79], h1: [.35, 2.05], h2: [-.25, 2.05] },
+  tumble:   { a1: [0, .1], k1: [.4, .4], a2: [0, .1], k2: [.45, .3], hp: [.05, .6], sh: [.5, .95], hd: [.55, 1.2], h1: [.9, .6], h2: [-.3, 1.1] },
+};
+function mixPose(a, b, t) {
+  const o = {};
+  for (const k in a) o[k] = [lerp(a[k][0], b[k][0], t), lerp(a[k][1], b[k][1], t)];
+  return o;
+}
+/** Docelowa poza i kąt nart (świat) na podstawie stanu skoczka. Zwraca dane do migawki. */
+function viewOf(j, h) {
+  const v = { x: j.x, y: j.y, ang: 0, pa: 'crouch', pb: 'crouch', pm: 0, pp: 0, ph: j.phase, rag: null, tum: 0 };
+  if (j.phase === 'gate' || j.phase === 'inrun') {
+    v.ang = -inrunAt(h, j.s).a;
+    v.pa = v.pb = j.phase === 'gate' ? 'sit' : (j.pressT != null ? 'extend' : 'crouch');
+    if (j.phase === 'inrun' && j.s < h.gateS + 3 && j.pressT == null) { v.pb = 'sit'; v.pm = 1 - clamp((j.s - (j.s0 || 0)) / 3, 0, 1); v.pa = 'crouch'; }
+  } else if (j.phase === 'flight') {
+    const va = Math.atan2(j.vy, j.vx);
+    v.ang = lerp(-h.gamma * DEG, va + j.aoa * DEG, j.blend);
+    v.pa = j.takeoffT == null ? 'crouch' : 'extend'; v.pb = 'flight'; v.pm = j.blend; v.pp = j.prep;
+    if (j.somersault) { v.pa = v.pb = 'tumble'; v.tum = j.tumble; v.pp = 0; }
+  } else if (j.phase === 'outrun' || (j.phase === 'stopped' && !j.rag)) {
+    v.ang = -landAtL(h, j.l).a;
+    const lt = j.landType === 'telemark' ? 'telemark' : 'twoleg';
+    const t = j.outT || 9;
+    v.pa = lt; v.pb = 'twoleg'; v.pm = clamp((t - 1.3) / 0.8, 0, 1);
+    if (j.phase === 'stopped' || j.v < 6) { v.pa = 'twoleg'; v.pb = 'stand'; v.pm = j.phase === 'stopped' ? 1 : clamp((6 - j.v) / 4, 0, 1); }
+  } else if (j.rag) {
+    const r = j.rag;
+    v.rag = [r.b.x, r.b.y, r.b.a, r.s[0].x, r.s[0].y, r.s[0].a, r.s[1].x, r.s[1].y, r.s[1].a];
+    v.pa = v.pb = 'tumble';
+  }
+  return v;
+}
+function targetPose(v) {
+  let p = mixPose(POSES[v.pa], POSES[v.pb], v.pm);
+  if (v.pp > 0) p = mixPose(p, POSES.prep, v.pp);
+  return p;
+}
+
+/** Kamera: płynne podążanie z wyprzedzeniem i dynamicznym zoomem. */
+function updateCam(cam, j, h, dt, snap) {
+  let tx = j.x, ty = j.y, tz = 1.45;
+  if (j.phase === 'gate') { tz = 1.6; ty += 3; }
+  else if (j.phase === 'inrun') {
+    tx += j.v * 0.18; tz = 1.45;
+    const toEdge = h.inrun.len - j.s;
+    if (toEdge < 25) tz = lerp(1.95, 1.45, toEdge / 25);   // zoom przy wybiciu
+  } else if (j.phase === 'flight') {
+    const hgt = Math.max(0, j.hgt);
+    tx += j.vx * 0.3; ty += j.vy * 0.12 - hgt * 0.38;
+    tz = clamp(1.6 - hgt / 26, 0.8, 1.6);
+    if (j.flightT < 0.5) tz = Math.max(tz, lerp(1.95, tz, j.flightT / 0.5));
+    if (hgt < 4 && j.vy < 0) tz = lerp(1.9, tz, hgt / 4);  // zoom przy lądowaniu
+  } else if (j.phase === 'outrun' || j.phase === 'stopped') { tx += (j.v || 0) * 0.25; tz = 1.5; ty += 1.5; }
+  else if (j.phase === 'crash') { tz = 1.6; }
+  const k = snap ? 1 : Math.min(1, dt * 5), kz = snap ? 1 : Math.min(1, dt * 2.2);
+  cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k; cam.z += (tz - cam.z) * kz;
+}
+
+// ---------------------------------------------------------------- tło
+function drawSky(h, th, sc) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (th.stars) {
+    for (const s of sc.stars) {
+      ctx.globalAlpha = 0.5 + 0.5 * Math.sin(R.t * 2 + s.p);
+      ctx.fillStyle = '#fff'; ctx.fillRect(s.x * W, s.y * H, s.r, s.r);
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (th.aurora) {
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 12) {
+        const y = H * (0.18 + k * 0.06) + Math.sin(x * 0.006 + R.t * 0.4 + k) * 30 + Math.sin(x * 0.017 - R.t * 0.7) * 12;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, 0); ctx.lineTo(0, 0); ctx.closePath();
+      const ga = ctx.createLinearGradient(0, H * 0.05, 0, H * 0.35);
+      ga.addColorStop(0, 'rgba(60,255,160,0)'); ga.addColorStop(1, k === 1 ? 'rgba(150,80,255,0.18)' : 'rgba(60,255,160,0.16)');
+      ctx.fillStyle = ga; ctx.fill();
+    }
+  }
+  if (th.sun) {
+    const sx = W * 0.78, sy = H * (th.sky[1] === '#ff8a3c' ? 0.55 : 0.16);
+    const gs = ctx.createRadialGradient(sx, sy, 5, sx, sy, 90);
+    gs.addColorStop(0, th.sun); gs.addColorStop(0.3, th.sun + 'aa'); gs.addColorStop(1, th.sun + '00');
+    ctx.fillStyle = gs; ctx.fillRect(sx - 90, sy - 90, 180, 180);
+  }
+  if (th.moon) {
+    ctx.fillStyle = '#f4f1d0'; ctx.beginPath(); ctx.arc(W * 0.82, H * 0.14, 22, 0, 7); ctx.fill();
+    ctx.fillStyle = th.sky[0]; ctx.beginPath(); ctx.arc(W * 0.82 + 9, H * 0.14 - 5, 19, 0, 7); ctx.fill();
+  }
+  // chmury (parallax)
+  if (th.clouds) {
+    ctx.fillStyle = th.stars ? 'rgba(40,50,80,.4)' : 'rgba(255,255,255,.75)';
+    for (let i = 0; i < th.clouds; i++) {
+      const c = sc.clouds[i];
+      const x = ((c.x - R.cam.x * BASE_SC() * c.p + R.t * 6) % (W + 400) + W + 400) % (W + 400) - 200;
+      const y = H * c.y;
+      for (let b = 0; b < 4; b++) { ctx.beginPath(); ctx.ellipse(x + b * c.w * 0.22, y + (b % 2) * 6, c.w * 0.25, 16 + (b % 2) * 8, 0, 0, 7); ctx.fill(); }
+    }
+  }
+}
+/** Góry i las w tle – nieskończony parallax z sumy sinusów. */
+function drawMountains(th) {
+  const bs = BASE_SC();
+  const layers = [
+    { f: 0.06, base: 0.55, amp: 0.25, fr: 0.0021, col: th.mt[0], snow: true },
+    { f: 0.14, base: 0.66, amp: 0.17, fr: 0.0037, col: th.mt[1], snow: true },
+    { f: 0.3, base: 0.76, amp: 0.06, fr: 0.011, col: th.forest, trees: true },
+  ];
+  for (const L of layers) {
+    const ox = R.cam.x * bs * L.f, oy = clamp(R.cam.y * bs * L.f * 0.35, -H * 0.15, H * 0.25);
+    const yAt = sx => {
+      const u = (sx + ox) * L.fr;
+      let y = Math.sin(u) * 0.5 + Math.sin(u * 2.3 + 1.3) * 0.3 + Math.sin(u * 5.1 + 0.4) * 0.2;
+      if (L.trees) y += ((Math.floor((sx + ox) / 7) * 9301 + 49297) % 233280) / 233280 * 0.6 * (((sx + ox) % 7) / 7 < 0.5 ? 1 : -1) * 0.5;
+      return H * L.base + oy - y * L.amp * H;
+    };
+    ctx.fillStyle = L.col; ctx.beginPath(); ctx.moveTo(0, H);
+    for (let sx = -10; sx <= W + 10; sx += L.trees ? 4 : 8) ctx.lineTo(sx, yAt(sx));
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+    if (L.snow) { // ośnieżone szczyty
+      ctx.fillStyle = th.mtSnow; ctx.beginPath();
+      let on = false;
+      for (let sx = -10; sx <= W + 10; sx += 8) {
+        const y = yAt(sx), lim = H * L.base + oy - L.amp * H * 0.35;
+        if (y < lim) { if (!on) { ctx.moveTo(sx, lim); on = true; } ctx.lineTo(sx, y); }
+        else if (on) { ctx.lineTo(sx, lim); ctx.closePath(); ctx.fill(); ctx.beginPath(); on = false; }
+      }
+      if (on) { ctx.lineTo(W + 10, H * L.base + oy - L.amp * H * 0.35); ctx.closePath(); ctx.fill(); }
+    }
+  }
+}
+
+// ---------------------------------------------------------------- skocznia
+function drawTree(x, y, s, th, c) {
+  const sx = w2sx(x), sy = w2sy(y), p = s * R.sc;
+  if (sx < -p || sx > W + p) return;
+  ctx.fillStyle = '#3b2a1a'; ctx.fillRect(sx - p * 0.05, sy - p * 0.2, p * 0.1, p * 0.2);
+  ctx.fillStyle = c < 0.5 ? th.forest : shade(th.forest, 18);
+  for (let k = 0; k < 3; k++) {
+    const w = p * (0.42 - k * 0.1), y0 = sy - p * (0.15 + k * 0.25);
+    ctx.beginPath(); ctx.moveTo(sx - w, y0); ctx.lineTo(sx + w, y0); ctx.lineTo(sx, y0 - p * 0.45); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = th.snow; // śnieg na gałęziach
+  ctx.beginPath(); ctx.moveTo(sx - p * 0.12, sy - p * 0.78); ctx.lineTo(sx + p * 0.12, sy - p * 0.78); ctx.lineTo(sx, sy - p * 0.95); ctx.fill();
+}
+function shade(hex, d) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = k => clamp(((n >> k) & 255) + d, 0, 255);
+  return 'rgb(' + c(16) + ',' + c(8) + ',' + c(0) + ')';
+}
+function visibleL(h) { // zakres l zeskoku widoczny na ekranie
+  const x0 = R.cam.x - W / 2 / R.sc - 10, x1 = R.cam.x + W / 2 / R.sc + 10;
+  return [landAtX(h, x0).l, landAtX(h, x1).l];
+}
+function drawHill(h, th, sc, lines) {
+  const top = h.inrun.pts[0];
+  const [lv0, lv1] = visibleL(h);
+  // drzewa za skocznią
+  for (const t of sc.trees) drawTree(t.x, terrainY(h, t.x) + t.dy, t.s, th, t.c);
+  // wieża sędziowska
+  const jp = landAtL(h, sc.judgeL);
+  const jx = jp.x - 6, jy = jp.y + 14;
+  ctx.fillStyle = '#5a6272'; ctx.fillRect(w2sx(jx), w2sy(jy + 9), 12 * R.sc, (jy + 9 - terrainY(h, jx) + 4) * R.sc);
+  ctx.fillStyle = '#9fd3ff';
+  for (let k = 0; k < 5; k++) ctx.fillRect(w2sx(jx + 0.6 + k * 2.2), w2sy(jy + 7.5), 1.6 * R.sc, 2.2 * R.sc);
+  ctx.fillStyle = '#323846'; ctx.fillRect(w2sx(jx - 0.5), w2sy(jy + 10), 13 * R.sc, 1 * R.sc);
+  // trybuna z kibicami (tylne rzędy)
+  drawCrowd(h, sc, true);
+  // teren pod rozbiegiem + zeskok (śnieg)
+  const gy = Math.min(-h.s - 400, h.land.pts[h.land.pts.length - 1].y - 200);
+  ctx.beginPath(); ctx.moveTo(w2sx(top.x - 400), w2sy(terrainY(h, top.x - 400)));
+  ctx.lineTo(w2sx(0), w2sy(-h.s));
+  const P = h.land.pts, stp = Math.max(1, Math.round(1 / (R.sc * h.land.step)));
+  for (let i = 0; i < P.length; i += stp) ctx.lineTo(w2sx(P[i].x), w2sy(P[i].y));
+  const last = P[P.length - 1];
+  ctx.lineTo(w2sx(last.x + 600), w2sy(last.y)); ctx.lineTo(w2sx(last.x + 600), w2sy(gy)); ctx.lineTo(w2sx(top.x - 400), w2sy(gy)); ctx.closePath();
+  const gg = ctx.createLinearGradient(0, w2sy(0), 0, w2sy(last.y - 30));
+  gg.addColorStop(0, th.snow); gg.addColorStop(1, th.snowDark);
+  ctx.fillStyle = gg; ctx.fill();
+  // krawędź zeskoku: zielone gałązki (igliwie) i pas boczny
+  ctx.lineWidth = Math.max(1.5, 0.35 * R.sc); ctx.strokeStyle = '#2e7d32';
+  ctx.setLineDash([Math.max(2, 0.6 * R.sc), Math.max(2, 0.4 * R.sc)]);
+  ctx.beginPath();
+  for (let l = Math.max(0, lv0); l <= Math.min(h.HS + 30, lv1); l += 0.5) {
+    const p = landAtL(h, l), sx = w2sx(p.x), sy = w2sy(p.y) - 0.25 * R.sc;
+    l === Math.max(0, lv0) ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy);
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = '#7ea7cf'; ctx.lineWidth = Math.max(1, 0.12 * R.sc); ctx.beginPath();
+  for (let i = 0; i < P.length; i += stp) i ? ctx.lineTo(w2sx(P[i].x), w2sy(P[i].y) + 0.6 * R.sc) : ctx.moveTo(w2sx(P[i].x), w2sy(P[i].y) + 0.6 * R.sc);
+  ctx.stroke();
+  // znaczniki odległości co 5 m, tablice co 10 m
+  ctx.font = 'bold ' + Math.max(9, Math.round(0.9 * R.sc)) + 'px "Courier New"'; ctx.textAlign = 'center';
+  for (let d = Math.ceil(Math.max(10, lv0) / 5) * 5; d <= Math.min(h.HS + 25, lv1); d += 5) {
+    const p = landAtL(h, d), sx = w2sx(p.x), sy = w2sy(p.y);
+    const nx = -Math.sin(p.a) * R.sc, ny = -Math.cos(p.a) * R.sc;
+    ctx.strokeStyle = '#4a6fa5'; ctx.lineWidth = Math.max(1, 0.12 * R.sc);
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - nx * 0.8, sy - ny * 0.8); ctx.stroke();
+    if (d % 10 === 0) {
+      const bx = sx + nx * 2.2, by = sy + ny * 2.2;
+      ctx.strokeStyle = '#333'; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.fillRect(bx - 1.1 * R.sc, by - 1.3 * R.sc, 2.2 * R.sc, 1.1 * R.sc);
+      ctx.fillStyle = '#0d1747'; ctx.fillText(d, bx, by - 0.4 * R.sc);
+    }
+  }
+  // linie K (czerwona), HS (niebieska) oraz linie prowadzenia/rekordu
+  const mark = (d, col, lab, w) => {
+    if (d == null || d < lv0 - 2 || d > lv1 + 2) return;
+    const p = landAtL(h, d), sx = w2sx(p.x), sy = w2sy(p.y), nx = -Math.sin(p.a), ny = -Math.cos(p.a);
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, w * R.sc);
+    ctx.beginPath(); ctx.moveTo(sx - nx * 1.2 * R.sc, sy - ny * 1.2 * R.sc); ctx.lineTo(sx + nx * 3.5 * R.sc, sy + ny * 3.5 * R.sc); ctx.stroke();
+    if (lab) {
+      ctx.fillStyle = col; ctx.font = 'bold ' + Math.max(11, Math.round(1.1 * R.sc)) + 'px "Courier New"';
+      ctx.fillText(lab, sx + nx * 4.6 * R.sc, sy + ny * 4.6 * R.sc);
+    }
+  };
+  mark(h.K, '#e3262e', 'K', 0.35); mark(h.HS, '#1f5fd1', 'HS', 0.35);
+  for (const L of lines) mark(L.d, L.col, L.lab, 0.25);
+  // trybuna – przód: płot, banery, pierwszy rząd
+  drawCrowd(h, sc, false);
+  // wieża i tor najazdowy
+  drawInrun(h, th);
+  // flagi wiatru
+  for (const f of sc.flags) {
+    const p = f.inrun ? inrunAt(h, f.s) : landAtL(h, f.l);
+    drawFlag(p.x, p.y + (f.inrun ? 1.2 : 0), f.c);
+  }
+  // reflektory nocą
+  if (th.lights) for (const l of sc.lights) {
+    const p = landAtL(h, l), x = p.x - 4, y0 = p.y + 2, y1 = p.y + 24;
+    if (w2sx(x) < -200 || w2sx(x) > W + 200) continue;
+    ctx.strokeStyle = '#444'; ctx.lineWidth = Math.max(1, 0.3 * R.sc);
+    ctx.beginPath(); ctx.moveTo(w2sx(x), w2sy(y0)); ctx.lineTo(w2sx(x), w2sy(y1)); ctx.stroke();
+    const sx = w2sx(x), sy = w2sy(y1), r = 9 * R.sc;
+    const gl = ctx.createRadialGradient(sx, sy, 1, sx, sy, r);
+    gl.addColorStop(0, 'rgba(255,250,220,.9)'); gl.addColorStop(0.15, 'rgba(255,250,200,.25)'); gl.addColorStop(1, 'rgba(255,250,200,0)');
+    ctx.fillStyle = gl; ctx.fillRect(sx - r, sy - r, 2 * r, 2 * r);
+  }
+}
+function drawInrun(h, th) {
+  const P = h.inrun.pts, n = P.length - 1, stp = Math.max(1, Math.round(1 / (R.sc * h.inrun.step)));
+  const top = P[0];
+  if (w2sx(0) < -50 && w2sx(top.x) < -50) return;
+  // konstrukcja kratownicy pod torem
+  ctx.strokeStyle = '#5b6170'; ctx.lineWidth = Math.max(1, 0.25 * R.sc);
+  ctx.beginPath();
+  let prev = null;
+  for (let s = 0; s < h.inrun.len - 3; s += 7) {
+    const p = inrunAt(h, s), gy = terrainY(h, p.x);
+    if (p.y - gy < 1) continue;
+    ctx.moveTo(w2sx(p.x), w2sy(p.y - 1)); ctx.lineTo(w2sx(p.x), w2sy(gy));
+    if (prev) { ctx.moveTo(w2sx(prev.x), w2sy(prev.y - 1)); ctx.lineTo(w2sx(p.x), w2sy(gy)); ctx.moveTo(w2sx(prev.x), w2sy(prev.gy)); ctx.lineTo(w2sx(p.x), w2sy(p.y - 1)); }
+    prev = { x: p.x, y: p.y, gy };
+  }
+  ctx.stroke();
+  // boczna ściana toru
+  ctx.fillStyle = '#20307a'; ctx.beginPath();
+  for (let i = 0; i <= n; i += stp) ctx.lineTo(w2sx(P[i].x), w2sy(P[i].y));
+  ctx.lineTo(w2sx(0), w2sy(-1.6));
+  for (let i = n; i >= 0; i -= stp) ctx.lineTo(w2sx(P[i].x), w2sy(P[i].y - 1.4));
+  ctx.closePath(); ctx.fill();
+  // próg (stół)
+  ctx.fillStyle = '#16225c'; ctx.beginPath();
+  ctx.moveTo(w2sx(-6), w2sy(inrunAt(h, h.inrun.len - 6).y - 1.4)); ctx.lineTo(w2sx(0), w2sy(-1.6)); ctx.lineTo(w2sx(0), w2sy(-h.s)); ctx.lineTo(w2sx(-8), w2sy(terrainY(h, -8))); ctx.closePath(); ctx.fill();
+  // tor lodowy
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, 0.3 * R.sc); ctx.beginPath();
+  for (let i = 0; i <= n; i += stp) i ? ctx.lineTo(w2sx(P[i].x), w2sy(P[i].y)) : ctx.moveTo(w2sx(P[i].x), w2sy(P[i].y));
+  ctx.lineTo(w2sx(0), w2sy(0)); ctx.stroke();
+  ctx.strokeStyle = '#ffe438'; ctx.lineWidth = Math.max(1, 0.12 * R.sc); ctx.beginPath();
+  ctx.moveTo(w2sx(-0.1), w2sy(0.2)); ctx.lineTo(w2sx(-0.1), w2sy(-1.5)); ctx.stroke();
+  // belki startowe
+  ctx.font = 'bold ' + Math.max(9, Math.round(0.8 * R.sc)) + 'px "Courier New"'; ctx.textAlign = 'center';
+  for (let g = 1; g <= 30; g++) {
+    const s = gateS(h, g); if (s < 0.3 || s > h.inrun.L1) continue;
+    const p = inrunAt(h, s), act = GM.hill === h && GM.gate === g;
+    ctx.strokeStyle = act ? '#ffe438' : '#c9d3e0'; ctx.lineWidth = Math.max(1, (act ? 0.3 : 0.15) * R.sc);
+    ctx.beginPath(); ctx.moveTo(w2sx(p.x), w2sy(p.y)); ctx.lineTo(w2sx(p.x), w2sy(p.y + 1.6)); ctx.stroke();
+    if (act || g % 5 === 0) { ctx.fillStyle = act ? '#ffe438' : '#fff'; ctx.fillText(g, w2sx(p.x), w2sy(p.y + 2.1)); }
+  }
+  // domek startowy na szczycie
+  ctx.fillStyle = '#8a1f1f'; ctx.fillRect(w2sx(top.x - 6), w2sy(top.y + 5), 6 * R.sc, 7 * R.sc);
+  ctx.fillStyle = '#ffe438'; ctx.fillRect(w2sx(top.x - 4.5), w2sy(top.y + 3.6), 3 * R.sc, 1.5 * R.sc);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(w2sx(top.x - 7), w2sy(top.y + 5)); ctx.lineTo(w2sx(top.x + 1), w2sy(top.y + 5)); ctx.lineTo(w2sx(top.x - 3), w2sy(top.y + 7.5)); ctx.fill();
+}
+/** Chorągiewka: kierunek i długość zależą od aktualnego wiatru. */
+function drawFlag(x, y, c) {
+  const sx = w2sx(x), sy = w2sy(y);
+  if (sx < -40 || sx > W + 40) return;
+  const pole = 4 * R.sc;
+  ctx.strokeStyle = '#ddd'; ctx.lineWidth = Math.max(1, 0.12 * R.sc);
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy - pole); ctx.stroke();
+  const w = GM.view ? GM.view.w : 0, a = Math.abs(w);
+  const dir = w >= 0 ? -1 : 1;                          // wiatr czołowy wieje w stronę rozbiegu (w lewo)
+  const len = 1.6 * R.sc, droop = (1 - clamp(a / 2.5, 0, 1)) * 1.2;
+  const ang = droop, t = R.t * (4 + a * 3);
+  ctx.fillStyle = c ? '#ff6a00' : '#e3262e';
+  ctx.beginPath(); ctx.moveTo(sx, sy - pole);
+  const ex = sx + dir * len * Math.cos(ang), ey = sy - pole + len * Math.sin(ang);
+  const wob = Math.sin(t) * 0.18 * R.sc * (0.3 + a * 0.3);
+  ctx.quadraticCurveTo((sx + ex) / 2, (sy - pole + ey) / 2 + wob, ex, ey + 0.35 * R.sc);
+  ctx.lineTo(sx, sy - pole + 0.7 * R.sc); ctx.closePath(); ctx.fill();
+}
+/** Kibice: back=true – trybuna za wybiegiem, false – płot, banery, pierwszy rząd. */
+function drawCrowd(h, sc, back) {
+  const ex = GM.view ? GM.view.crowd || 0 : 0;
+  const [lv0, lv1] = visibleL(h);
+  const ps = Math.max(2, 0.9 * R.sc);
+  for (const c of sc.crowd) {
+    if (c.l < lv0 - 3 || c.l > lv1 + 3) continue;
+    if (back !== c.row > 0) continue;
+    const p = landAtL(h, c.l);
+    const jump = ex * Math.max(0, Math.sin(R.t * 11 + c.ph)) * 0.5;
+    const x = w2sx(p.x - c.row * 0.3), y = w2sy(p.y + (back ? 1.4 + c.row * 1.25 : 0.2) + jump);
+    ctx.fillStyle = c.c; ctx.fillRect(x - ps * 0.35, y - ps * 1.5, ps * 0.7, ps * 1.1);
+    ctx.fillStyle = '#f1c27d'; ctx.fillRect(x - ps * 0.25, y - ps * 2.0, ps * 0.5, ps * 0.5);
+    if (c.hat) { ctx.fillStyle = c.hat; ctx.fillRect(x - ps * 0.28, y - ps * 2.15, ps * 0.56, ps * 0.22); }
+    if (c.flag) { // machanie flagą
+      const fx = x + ps * 0.3, fy = y - ps * 2.6 - Math.sin(R.t * 6 + c.ph) * ps * 0.3 * (0.4 + ex);
+      ctx.fillStyle = '#fff'; ctx.fillRect(fx, fy, ps * 1.2, ps * 0.4);
+      ctx.fillStyle = '#e3262e'; ctx.fillRect(fx, fy + ps * 0.4, ps * 1.2, ps * 0.4);
+    }
+  }
+  if (back) { // konstrukcja trybuny
+    return;
+  }
+  // płot i banery
+  const l0 = h.outrunL + 6, l1 = h.outrunL + 0.45 * h.K + 58;
+  if (l1 < lv0 || l0 > lv1) return;
+  const a = landAtL(h, l0), b = landAtL(h, l1);
+  ctx.fillStyle = 'rgba(30,40,90,.85)';
+  ctx.fillRect(w2sx(a.x), w2sy(a.y + 1.1), (b.x - a.x) * R.sc, 1.1 * R.sc);
+  ctx.font = 'bold ' + Math.max(8, Math.round(0.75 * R.sc)) + 'px "Courier New"'; ctx.textAlign = 'center';
+  for (const bn of sc.banners) {
+    const p = landAtL(h, bn.l), x = w2sx(p.x), y = w2sy(p.y + 1.1);
+    const bw = 10 * R.sc;
+    ctx.fillStyle = ['#e3262e', '#ffe438', '#fff'][bn.c]; ctx.fillRect(x, y, bw, 1.1 * R.sc);
+    ctx.fillStyle = bn.c === 0 ? '#fff' : '#0d1747'; ctx.fillText(bn.t, x + bw / 2, y + 0.85 * R.sc);
+  }
+}
+
+// ---------------------------------------------------------------- skoczek
+function drawSki(x0, len, w, col) {
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(x0, 0); ctx.lineTo(x0 + len - 0.25, 0);
+  ctx.quadraticCurveTo(x0 + len, 0, x0 + len + 0.05, 0.14);
+  ctx.lineTo(x0 + len - 0.25, w); ctx.lineTo(x0, w); ctx.closePath(); ctx.fill();
+}
+function limb(a, b, c, wd, col) {
+  ctx.strokeStyle = col; ctx.lineWidth = wd;
+  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); if (c) ctx.lineTo(c[0], c[1]); ctx.stroke();
+}
+/** Rysuje skoczka w danej pozie (p) – układ lokalny już ustawiony. */
+function drawBody(p, suit, helmet, skis) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const dark = shade(suit, -50);
+  // narty (druga lekko rozchylona – styl V)
+  ctx.save(); ctx.translate(p.a2[0], p.a2[1] - 0.1); ctx.rotate(0.05); drawSki(-1.05, 2.5, 0.07, shade(skis, -60)); ctx.restore();
+  ctx.save(); ctx.translate(p.a1[0], p.a1[1] - 0.1); drawSki(-1.05, 2.5, 0.08, skis); ctx.restore();
+  // tylna noga i ręka
+  limb(p.a2, p.k2, p.hp, 0.17, dark);
+  limb(p.sh, [(p.sh[0] + p.h2[0]) / 2, (p.sh[1] + p.h2[1]) / 2 - 0.05], p.h2, 0.1, dark);
+  // tułów
+  limb(p.hp, p.sh, null, 0.3, suit);
+  limb(p.a1, p.k1, p.hp, 0.18, suit);
+  // numer startowy (plastron)
+  ctx.save(); ctx.translate((p.hp[0] + p.sh[0]) / 2, (p.hp[1] + p.sh[1]) / 2); ctx.rotate(Math.atan2(p.sh[1] - p.hp[1], p.sh[0] - p.hp[0]));
+  ctx.fillStyle = '#fff'; ctx.fillRect(-0.15, -0.1, 0.3, 0.2); ctx.restore();
+  // buty
+  ctx.fillStyle = '#222'; ctx.fillRect(p.a1[0] - 0.12, p.a1[1] - 0.08, 0.28, 0.12); ctx.fillRect(p.a2[0] - 0.12, p.a2[1] - 0.08, 0.28, 0.12);
+  // przednia ręka
+  limb(p.sh, [(p.sh[0] + p.h1[0]) / 2, (p.sh[1] + p.h1[1]) / 2 - 0.05], p.h1, 0.1, suit);
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(p.h1[0], p.h1[1], 0.06, 0, 7); ctx.fill();
+  // głowa: kask + gogle
+  ctx.fillStyle = helmet; ctx.beginPath(); ctx.arc(p.hd[0], p.hd[1], 0.15, 0, 7); ctx.fill();
+  const fa = Math.atan2(p.hd[1] - p.sh[1], p.hd[0] - p.sh[0]) - Math.PI / 2;
+  ctx.save(); ctx.translate(p.hd[0], p.hd[1]); ctx.rotate(fa);
+  ctx.fillStyle = '#ffb400'; ctx.fillRect(0.02, -0.03, 0.15, 0.08); ctx.restore();
+}
+function drawJumper(v, dt, look) {
+  const tp = targetPose(v);
+  if (!R.pose || dt < 0) R.pose = tp;
+  else R.pose = mixPose(R.pose, tp, 1 - Math.exp(-dt * 14));
+  const K = R.sc * 1.55; // lekkie powiększenie sylwetki dla czytelności
+  if (v.rag) {
+    const r = v.rag;
+    for (let k = 0; k < 2; k++) {
+      ctx.save(); ctx.translate(w2sx(r[3 + k * 3]), w2sy(r[4 + k * 3])); ctx.scale(K, -K); ctx.rotate(r[5 + k * 3]);
+      drawSki(-1.25, 2.5, 0.08, k ? shade(look.skis, -60) : look.skis); ctx.restore();
+    }
+    ctx.save(); ctx.translate(w2sx(r[0]), w2sy(r[1])); ctx.scale(K, -K); ctx.rotate(r[2]); ctx.translate(-0.4, -0.6);
+    const p = Object.assign({}, POSES.tumble); drawBody(p, look.suit, look.helmet, 'rgba(0,0,0,0)'); ctx.restore();
+    return;
+  }
+  ctx.save(); ctx.translate(w2sx(v.x), w2sy(v.y)); ctx.scale(K, -K); ctx.rotate(v.ang + v.tum);
+  // cień/aura dla kontrastu na białym tle
+  drawBody(R.pose, look.suit, look.helmet, look.skis);
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- cząsteczki
+function spray(x, y, n, vx, vy, spread) {
+  for (let i = 0; i < n; i++) R.parts.push({ x, y, vx: vx + (Math.random() - 0.5) * spread, vy: vy + Math.random() * spread * 0.6, life: 0.6 + Math.random() * 0.8, r: 0.08 + Math.random() * 0.15 });
+}
+function stepParts(dt) {
+  for (const p of R.parts) { p.vy -= 6 * dt; p.vx *= 1 - dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
+  R.parts = R.parts.filter(p => p.life > 0);
+}
+function drawParts() {
+  ctx.fillStyle = '#ffffff';
+  for (const p of R.parts) { ctx.globalAlpha = clamp(p.life, 0, 1); const s = Math.max(1.5, p.r * R.sc); ctx.fillRect(w2sx(p.x) - s / 2, w2sy(p.y) - s / 2, s, s); }
+  ctx.globalAlpha = 1;
+}
+function drawSnowfall(dt, th, w) {
+  const n = th.snowing ? 220 : (th.stars ? 0 : 40);
+  while (R.flakes.length < n) R.flakes.push({ x: Math.random() * W, y: Math.random() * H, s: 1 + Math.random() * 2.5, v: 30 + Math.random() * 60 });
+  R.flakes.length = n;
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  for (const f of R.flakes) {
+    f.y += f.v * dt; f.x += (-w * 25 + Math.sin(R.t + f.v) * 10) * dt;
+    if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+    if (f.x < -5) f.x = W + 4; if (f.x > W + 5) f.x = -4;
+    ctx.fillRect(f.x, f.y, f.s, f.s);
+  }
+}
+
+// ---------------------------------------------------------------- HUD
+function hudBox(x, y, w, h) {
+  ctx.fillStyle = 'rgba(13,23,71,.85)'; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+}
+function txt(s, x, y, col, size, align) {
+  ctx.font = 'bold ' + (size || 14) + 'px "Courier New", monospace'; ctx.textAlign = align || 'left';
+  ctx.fillStyle = '#000'; ctx.fillText(s, x + 2, y + 2);
+  ctx.fillStyle = col || '#fff'; ctx.fillText(s, x, y);
+}
+/** Wskaźnik wiatru: strzałka (zielona = pod narty, czerwona = w plecy) i wartość w m/s. */
+function drawWindGauge(w, x, y) {
+  hudBox(x - 85, y, 170, 56);
+  txt('WIATR', x, y + 16, '#9fd3ff', 12, 'center');
+  const col = Math.abs(w) < 0.05 ? '#ccc' : w > 0 ? '#6dff7a' : '#ff5555';
+  const len = 18 + Math.min(1, Math.abs(w) / 3) * 34, dir = w >= 0 ? -1 : 1;
+  ctx.save(); ctx.translate(x - 30, y + 36);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(-dir * len / 2, 0); ctx.lineTo(dir * len / 2, 0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(dir * (len / 2 + 9), 0); ctx.lineTo(dir * len / 2 - dir * 2, -8); ctx.lineTo(dir * len / 2 - dir * 2, 8); ctx.fill();
+  ctx.restore();
+  txt((w >= 0 ? '+' : '') + w.toFixed(2), x + 42, y + 42, col, 17, 'center');
+  txt('m/s', x + 42, y + 53, '#9fd3ff', 9, 'center');
+}
+function drawAoaMeter(aoa, x, y) {
+  const w = 200;
+  hudBox(x, y, w + 20, 44);
+  txt('SYLWETKA', x + 10, y + 15, '#9fd3ff', 11);
+  const m = a => x + 10 + clamp((a - 0) / 60, 0, 1) * w;
+  ctx.fillStyle = '#8a1f1f'; ctx.fillRect(x + 10, y + 22, w, 12);
+  ctx.fillStyle = '#c9a400'; ctx.fillRect(m(18), y + 22, m(44) - m(18), 12);
+  ctx.fillStyle = '#1d9a3a'; ctx.fillRect(m(25), y + 22, m(35) - m(25), 12);
+  ctx.fillStyle = '#fff'; ctx.fillRect(m(aoa) - 2, y + 18, 4, 20);
+  txt('◀ przód', x + 10, y + 43, '#ccc', 9); txt('tył ▶', x + w + 10, y + 43, '#ccc', 9, 'right');
+}
+function drawStartLight(state, x, y) {
+  hudBox(x - 46, y, 92, 34);
+  const c = [state === 0 ? '#ff2a2a' : '#401010', state === 1 ? '#ffd400' : '#403a10', state === 2 ? '#2aff4a' : '#103a16'];
+  c.forEach((col, i) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x - 26 + i * 26, y + 17, 10, 0, 7); ctx.fill(); });
+}
+
+// ============================================================================
+// === GRA – stan, przebieg skoku, powtórka, HUD ===
+// ============================================================================
+const HILLS = HILL_DEFS.map(d => { const h = buildHill(d); calibrateHill(h); return h; });
+const hillById = id => HILLS.find(h => h.id === id);
+function gateRange(h) {
+  let lo = 1, hi = 30;
+  while (gateS(h, hi) < 0.5) hi--;
+  while (gateS(h, lo) > h.inrun.L1 - 1) lo++;
+  return [lo, hi];
+}
+const GM = {
+  state: 'menu',            // menu | live | replay | idle
+  hill: HILLS[2], gate: 15, j: null, view: null, cfg: null, paused: false,
+  acc: 0, steps: 0, frames: [], evCur: 0, msgs: [], light: 0, lightT: 0, afterT: 0,
+  crowd: 0.15, lines: [], hudRight: [], info: '', look: null, keys: {}, actionQ: false, mouseDy: 0,
+  replay: null, poseSnap: true, sess: null, score: null,
+};
+const today = () => new Date().toISOString().slice(0, 10);
+const fmt1 = v => (Math.round(v * 10) / 10).toFixed(1);
+const signed = v => (v >= 0 ? '+' : '') + fmt1(v);
+function msg(text, col, life) { GM.msgs.push({ text, col: col || '#fff', t: life || 2.2 }); if (GM.msgs.length > 3) GM.msgs.shift(); }
+
+/** Rozpoczyna skok gracza. cfg: { hill, gate, windBase, name, look, info, hudRight, lines, onDone(j, score) } */
+function startJump(cfg) {
+  const h = cfg.hill;
+  GM.hill = h; GM.gate = cfg.gate; GM.cfg = cfg; GM.look = cfg.look;
+  const rng = mulberry32((Math.random() * 4294967295) >>> 0);
+  const f = windFactor();
+  const windFn = makeWind(cfg.windBase, 0.3 * f, rng);
+  const j = newJumper(h, rng, windFn, 3 + 4 * Math.abs(cfg.windBase));
+  j.s = j.s0 = gateS(h, cfg.gate);
+  const p = inrunAt(h, j.s); j.x = p.x; j.y = p.y;
+  GM.j = j; GM.state = 'live'; GM.paused = false; GM.acc = 0; GM.steps = 0; GM.frames = []; GM.evCur = 0;
+  GM.msgs = []; GM.light = 0; GM.lightT = 0; GM.afterT = 0; GM.crowd = 0.15; GM.score = null;
+  GM.lines = cfg.lines || []; GM.hudRight = cfg.hudRight || []; GM.info = cfg.info || '';
+  GM.actionQ = false; GM.mouseDy = 0; GM.contactAt = null;
+  R.parts = []; GM.poseSnap = true;
+  updateCam(R.cam, j, h, 0, true);
+  GM.view = snapView();
+  showScreen(null);
+}
+function snapView() {
+  const j = GM.j, h = GM.hill, v = viewOf(j, h);
+  v.cam = [R.cam.x, R.cam.y, R.cam.z]; v.w = j.wind;
+  v.v = j.phase === 'flight' ? Math.hypot(j.vx, j.vy) : j.v || 0;
+  v.aoa = j.aoa; v.hgt = j.hgt; v.crowd = GM.crowd; v.dist = j.dist; v.vt = j.vTake; v.light = GM.light;
+  return v;
+}
+/** Jeden krok symulacji na żywo (stały krok DT). */
+function simStep() {
+  const j = GM.j, h = GM.hill, n0 = j.events.length;
+  let action = GM.actionQ; GM.actionQ = false;
+  if (j.phase === 'gate') {
+    GM.lightT += DT;
+    const nl = GM.lightT < 1.2 ? 0 : GM.lightT < 2.0 ? 1 : 2;
+    if (nl !== GM.light) { GM.light = nl; Snd.beep(nl === 2 ? 880 : 520); }
+    if (action) {
+      if (GM.light === 2) { j.phase = 'inrun'; j.events.push({ type: 'start' }); }
+      else msg('Czekaj na zielone światło!', '#ffd400', 1.2);
+    }
+    if (GM.lightT > 17) { j.phase = 'inrun'; j.events.push({ type: 'start' }); msg('Limit czasu – automatyczny start', '#ffd400'); }
+    action = false;
+  }
+  const lean = (GM.keys.ArrowDown ? 1 : 0) - (GM.keys.ArrowUp ? 1 : 0);
+  const dAoa = j.phase === 'flight' ? GM.mouseDy * 0.12 * SET.mouseSens : 0; GM.mouseDy = 0;
+  stepJumper(j, h, { action, lean, dAoa }, DT);
+  for (let i = n0; i < j.events.length; i++) onEvent(j.events[i], j, h);
+  GM.steps++;
+  if (GM.steps % 2 === 0) {
+    const v = snapView();
+    v.ev = j.events.slice(GM.evCur).map(e => e.type); GM.evCur = j.events.length;
+    if (GM.frames.length < 3600) GM.frames.push(v);
+  }
+}
+function onEvent(e, j, h) {
+  switch (e.type) {
+    case 'start': Snd.click(); break;
+    case 'takeoff': {
+      Snd.whoosh(); spray(0, 0.2, 14, j.vx * 0.5, 1, 3);
+      const ms = Math.round(e.err * 1000);
+      if (Math.abs(e.err) <= 0.015) msg('IDEALNE WYBICIE!', '#6dff7a');
+      else if (e.err < 0) msg('Za wcześnie! (' + ms + ' ms)', e.q > 0.7 ? '#ffd400' : '#ff6b6b');
+      else msg('Za późno! (+' + ms + ' ms)', e.q > 0.7 ? '#ffd400' : '#ff6b6b');
+      break;
+    }
+    case 'nojump': msg('BRAK WYBICIA!', '#ff6b6b'); break;
+    case 'prep': break;
+    case 'somersault': msg('Za mocno do przodu!', '#ff6b6b'); break;
+    case 'land': case 'crash': onContact(e, j, h); break;
+    case 'stop': GM.afterT = 0.0001; break;
+  }
+}
+/** Kontakt ze śniegiem: punktacja, rekordy, reakcja publiczności. */
+function onContact(e, j, h) {
+  const fall = e.type === 'crash';
+  GM.contactAt = j.t;
+  GM.score = scoreJump(h, j, j.rng);
+  const sp = Math.hypot(j.vx, j.vy);
+  spray(j.x, j.y, fall ? 60 : 30, j.vx * 0.4, 2, fall ? 8 : 4);
+  const rel = (j.dist - h.K) / (h.HS - h.K);
+  GM.crowd = fall ? 0.2 : clamp(0.35 + rel * 0.6, 0.2, 1);
+  if (fall) { Snd.crash(); msg('UPADEK!', '#ff6b6b', 3); setTimeout(() => Snd.whistles(4), 500); }
+  else {
+    Snd.land();
+    msg(e.landType === 'telemark' ? 'TELEMARK!' : 'Lądowanie na dwie nogi', e.landType === 'telemark' ? '#6dff7a' : '#ffd400');
+    Snd.applause(clamp(0.4 + rel * 0.7, 0.3, 1.2), 3 + GM.crowd * 2);
+    if (sp > 0 && rel < -0.6) setTimeout(() => Snd.whistles(2), 300);
+  }
+  // rekord skoczni i rekord życiowy (tylko skoki bez upadku)
+  GM.newRecord = false; GM.newPB = false;
+  const pl = PLAYER();
+  pl.jumps = (pl.jumps || 0) + 1;
+  if (!fall) {
+    const recs = getRecords();
+    if (j.dist > recs[h.id].d) {
+      recs[h.id] = { d: j.dist, name: GM.cfg.name, date: today() }; Store.set('records', recs);
+      GM.newRecord = true; GM.crowd = 1; Snd.fanfare(); Snd.applause(1.3, 6);
+      msg('NOWY REKORD SKOCZNI!', '#ffe438', 5);
+    }
+    if (!pl.pb[h.id] || j.dist > pl.pb[h.id]) { if (pl.pb[h.id]) msg('Rekord życiowy!', '#9fd3ff', 4); pl.pb[h.id] = j.dist; GM.newPB = true; }
+  }
+  saveProfiles();
+}
+function finishLive() {
+  if (GM.state !== 'live') return;
+  const j = GM.j;
+  const done = () => { GM.state = 'idle'; GM.msgs = []; GM.cfg.onDone(j, GM.score); };
+  if (SET.autoReplay && GM.frames.length > 30) startReplay(done); else done();
+}
+
+// ---------------------------------------------------------------- powtórka
+function startReplay(onEnd) {
+  if (!GM.frames.length) { onEnd(); return; }
+  GM.state = 'replay'; GM.replay = { i: 0, speed: 1, paused: false, hold: 0, onEnd };
+  GM.poseSnap = true; R.parts = [];
+  showScreen(null);
+  document.getElementById('replayBar').classList.add('on');
+  document.getElementById('rpPlay').textContent = '⏸';
+  document.getElementById('rpSlow').textContent = '🐢 1x';
+}
+function endReplay() {
+  if (GM.state !== 'replay') return;
+  document.getElementById('replayBar').classList.remove('on');
+  GM.state = 'idle';
+  GM.view = GM.frames[GM.frames.length - 1];
+  GM.replay.onEnd();
+}
+function seekReplay(i) {
+  const r = GM.replay; r.i = clamp(i, 0, GM.frames.length - 1); r.hold = 0; GM.poseSnap = true; R.parts = [];
+}
+function stepReplay(dt) {
+  const r = GM.replay, F = GM.frames, n = F.length - 1;
+  const prev = Math.floor(r.i);
+  if (!r.paused) r.i = Math.min(n, r.i + dt * 60 * r.speed);
+  const a = Math.floor(r.i);
+  for (let k = prev + 1; k <= a && !r.paused; k++) for (const e of F[k].ev || []) {
+    if (e === 'takeoff') Snd.whoosh();
+    if (e === 'land') { Snd.land(); spray(F[k].x, F[k].y, 25, 8, 2, 4); }
+    if (e === 'crash') { Snd.crash(); spray(F[k].x, F[k].y, 50, 8, 2, 8); }
+  }
+  const b = Math.min(n, a + 1), t = r.i - a, A = F[a], B = F[b];
+  const v = Object.assign({}, A);
+  v.x = lerp(A.x, B.x, t); v.y = lerp(A.y, B.y, t); v.ang = lerp(A.ang, B.ang, t); v.tum = lerp(A.tum, B.tum, t);
+  v.cam = [lerp(A.cam[0], B.cam[0], t), lerp(A.cam[1], B.cam[1], t), lerp(A.cam[2], B.cam[2], t)];
+  GM.view = v;
+  R.cam.x = v.cam[0]; R.cam.y = v.cam[1]; R.cam.z = v.cam[2];
+  document.getElementById('rpSlider').value = Math.round((r.i / Math.max(1, n)) * 1000);
+  if (r.i >= n && !r.paused) { r.hold += dt; if (r.hold > 1.2) endReplay(); }
+}
+
+// ---------------------------------------------------------------- HUD
+function drawHUD(v) {
+  const h = GM.hill, rec = getRecords()[h.id];
+  hudBox(10, 10, 330, 92);
+  txt(h.label.toUpperCase(), 22, 32, '#ffe438', 16);
+  txt('K ' + h.K + ' · HS ' + h.HS + ' · belka ' + GM.gate, 22, 52, '#fff', 13);
+  txt('Rekord: ' + fmt1(rec.d) + ' m – ' + rec.name, 22, 71, '#9fd3ff', 12);
+  txt(GM.info || (GM.cfg ? GM.cfg.name : ''), 22, 90, '#fff', 12);
+  drawWindGauge(v.w || 0, W / 2, 10);
+  if (v.ph === 'gate') drawStartLight(v.light, W / 2, 72);
+  // prędkość / sylwetka
+  hudBox(10, H - 62, 220, 52);
+  if (v.ph === 'gate' || v.ph === 'inrun') { txt('PRĘDKOŚĆ', 22, H - 42, '#9fd3ff', 11); txt(fmt1(v.v * 3.6) + ' km/h', 22, H - 20, '#fff', 20); }
+  else { txt('NA PROGU', 22, H - 42, '#9fd3ff', 11); txt(fmt1((v.vt || 0) * 3.6) + ' km/h', 22, H - 20, '#fff', 20); }
+  if (v.ph === 'flight' && SET.meter) drawAoaMeter(v.aoa, 240, H - 62);
+  if (GM.hudRight.length) {
+    const w = 300, x = W - w - 10;
+    hudBox(x, 10, w, 16 + GM.hudRight.length * 19);
+    GM.hudRight.forEach((l, i) => txt(l[0], x + 12, 30 + i * 19, l[1] || '#fff', 13));
+  }
+  if (v.dist != null && v.ph !== 'flight') {
+    hudBox(W / 2 - 110, H * 0.17, 220, 54);
+    txt(fmt1(v.dist) + ' m', W / 2, H * 0.17 + 39, v.ph === 'crash' || (GM.score && GM.score.landType === 'fall') ? '#ff6b6b' : '#ffe438', 32, 'center');
+  }
+  if (GM.state === 'replay') {
+    if (Math.floor(R.t * 2) % 2 === 0) txt('● POWTÓRKA', W / 2, 92 + 24, '#ff4040', 18, 'center');
+    if (GM.replay.speed < 1) txt('x' + GM.replay.speed, W / 2, 92 + 44, '#fff', 14, 'center');
+  } else GM.msgs.forEach((m, i) => {
+    ctx.globalAlpha = clamp(m.t, 0, 1);
+    txt(m.text, W / 2, H * 0.3 + 30 + i * 34, m.col, 26, 'center');
+    ctx.globalAlpha = 1;
+  });
+  if (v.ph === 'gate' && GM.state === 'live') txt(v.light === 2 ? 'SPACJA / KLIK – START!' : 'Przygotuj się…', W / 2, H * 0.3, v.light === 2 ? '#6dff7a' : '#fff', 20, 'center');
+}
+
+// ---------------------------------------------------------------- główna pętla
+function updateLoops(v) {
+  let ski = 0, wind = 0, wf = 400;
+  if (v && !v.noJ && (GM.state === 'live' || GM.state === 'replay') && !GM.paused && !(GM.replay && GM.state === 'replay' && GM.replay.paused)) {
+    if (v.ph === 'inrun' || v.ph === 'outrun') ski = clamp(v.v / 28, 0, 1) * 0.3;
+    if (v.ph === 'flight') { wind = clamp(v.v / 30, 0, 1) * 0.2 + Math.abs(v.w) * 0.02; wf = 250 + v.v * 14; }
+  }
+  Snd.setLoops(ski, wind, wf);
+}
+function attractMode(dt) {
+  const h = HILLS[Math.floor(R.t / 22) % HILLS.length];
+  if (GM.hill !== h) { GM.hill = h; GM.gate = 15; }
+  const top = h.inrun.pts[0], end = landAtL(h, h.outrunL + 40);
+  const u = (Math.sin(R.t * 0.12 - 1.5) + 1) / 2;
+  const x = lerp(top.x + 20, end.x, u);
+  R.cam.x = x; R.cam.y = (x < 0 ? inrunAt(h, h.inrun.len * (1 - x / top.x)).y : terrainY(h, x)) + 8; R.cam.z = 0.9;
+  GM.view = { noJ: true, w: 1.5 * Math.sin(R.t * 0.3), crowd: 0.25 };
+}
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - lastT) / 1000)); lastT = now;
+  R.t += dt;
+  try {
+    if (GM.state === 'menu') attractMode(dt);
+    else if (GM.state === 'live' && !GM.paused) {
+      GM.acc += dt;
+      while (GM.acc >= DT) { simStep(); GM.acc -= DT; }
+      const j = GM.j;
+      updateCam(R.cam, j, GM.hill, dt, false);
+      GM.crowd = Math.max(0.12, GM.crowd - dt * 0.04);
+      if (j.phase === 'outrun' && j.outT > 0.8 && j.v > 2 && Math.random() < 0.6) spray(j.x, j.y, 2, j.v * 0.3, 0.8, 2);
+      if (j.phase === 'crash' && j.rag && Math.hypot(j.rag.b.vx, j.rag.b.vy) > 3 && Math.random() < 0.5) spray(j.x, j.y, 3, j.rag.b.vx * 0.3, 1, 3);
+      GM.view = snapView();
+      GM.msgs.forEach(m => (m.t -= dt)); GM.msgs = GM.msgs.filter(m => m.t > 0);
+      if (GM.afterT > 0) { GM.afterT += dt; if (GM.afterT > 1.6) { GM.afterT = 0; finishLive(); } }
+    } else if (GM.state === 'replay') stepReplay(dt);
+    render(dt);
+  } catch (err) { console.error(err); }
+  updateLoops(GM.view);
+  requestAnimationFrame(frame);
+}
+function render(dt) {
+  const h = GM.hill, th = THEMES[h.theme], sc = getScene(h), v = GM.view;
+  R.sc = BASE_SC() * R.cam.z;
+  drawSky(h, th, sc);
+  drawMountains(th);
+  drawHill(h, th, sc, GM.state === 'menu' ? [] : GM.lines);
+  if (v && !v.noJ) drawJumper(v, GM.poseSnap ? -1 : dt, GM.look);
+  GM.poseSnap = false;
+  stepParts(GM.paused ? 0 : dt); drawParts();
+  drawSnowfall(dt, th, v ? v.w || 0 : 0);
+  if (v && !v.noJ && (GM.state === 'live' || GM.state === 'replay' || GM.state === 'idle')) drawHUD(v);
+}
+
+// ============================================================================
+// === EKRANY, TRENING, TURNIEJ, STEROWANIE ===
+// ============================================================================
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+}
+const lookOf = p => ({ suit: p.suit, helmet: p.helmet, skis: '#f2f2f2' });
+const LT = { telemark: 'Telemark', twoleg: 'Na dwie nogi', fall: 'Upadek' };
+
+/** Szczegóły punktacji skoku (HTML). */
+function scoreHTML(h, sc, j) {
+  const notes = sc.notes.map((n, i) => '<span class="note' + (sc.dropped.includes(i) ? ' drop' : '') + '">' + n.toFixed(1) + '</span>').join('');
+  let tk;
+  if (j.noJump) tk = '<span class="bad">brak wybicia</span>';
+  else if (Math.abs(sc.err) <= 0.015) tk = '<span class="good">idealne</span>';
+  else tk = (sc.err < 0 ? 'za wcześnie ' : 'za późno ') + Math.abs(sc.err * 1000).toFixed(0) + ' ms (' + Math.round(sc.q * 100) + '%)';
+  return '<div class="row" style="justify-content:space-between"><div class="big">' + fmt1(sc.dist) + ' m</div><div class="big" style="color:#fff">' + fmt1(sc.total) + ' pkt</div></div>' +
+    '<table><tr><td>Odległość (K-' + h.K + ', ' + h.mv + ' pkt/m)</td><td>' + fmt1(sc.distPts) + '</td></tr>' +
+    '<tr><td>Noty: ' + notes + '</td><td>' + fmt1(sc.style) + '</td></tr>' +
+    '<tr><td>Wiatr śr. ' + signed(sc.windAvg) + ' m/s (rekompensata)</td><td class="' + (sc.windComp >= 0 ? 'good' : 'bad') + '">' + signed(sc.windComp) + '</td></tr>' +
+    '<tr><td><b>RAZEM</b></td><td><b>' + fmt1(sc.total) + '</b></td></tr></table>' +
+    '<div class="muted" style="margin-top:6px">Lądowanie: <b>' + LT[sc.landType] + '</b> · Na progu: ' + fmt1(j.vTake * 3.6) + ' km/h · Wybicie: ' + tk + '</div>' +
+    (GM.newRecord ? '<div class="big" style="font-size:22px;color:#6dff7a">★ NOWY REKORD SKOCZNI! ★</div>' : GM.newPB ? '<div class="good">Nowy rekord życiowy!</div>' : '');
+}
+/** Panel wyniku z przyciskami; primary = przycisk pod Spacją/Enterem. */
+function showResult(title, body, buttons) {
+  $('resultBox').innerHTML = '<h2>' + title + '</h2>' + body + '<div class="row" style="margin-top:10px" id="resBtns"></div>';
+  buttons.forEach(b => {
+    const el = document.createElement('button');
+    el.className = 'btn small' + (b.primary ? ' go primary' : '') + (b.warn ? ' warn' : '');
+    el.textContent = b.t; el.onclick = () => { Snd.click(); b.fn(); };
+    $('resBtns').appendChild(el);
+  });
+  showScreen('scrResult');
+}
+
+// ---------------------------------------------------------------- TRENING
+function buildHillList() {
+  const recs = getRecords(), pb = PLAYER().pb;
+  $('hillList').innerHTML = HILLS.map(h =>
+    '<div class="hill" data-hill="' + h.id + '"><div><b>' + h.label + '</b><br><span class="muted">' + h.name + ' · HS ' + h.HS + ' · ' + { day: 'słonecznie', cloudy: 'pochmurno', sunset: 'zachód słońca', snowfall: 'śnieżyca', night: 'noc', aurora: 'zorza polarna' }[h.theme] + '</span></div>' +
+    '<div class="muted" style="text-align:right">Rekord: ' + fmt1(recs[h.id].d) + ' m<br>Twój: ' + (pb[h.id] ? fmt1(pb[h.id]) + ' m' : '–') + '</div></div>').join('');
+}
+function startTraining(h) {
+  if (!GM.sess || GM.sess.mode !== 'training') GM.sess = { mode: 'training', best: {}, gates: {}, n: 0 };
+  GM.sess.hill = h;
+  const s = GM.sess, gr = gateRange(h);
+  if (s.gates[h.id] == null) s.gates[h.id] = clamp(15, gr[0], gr[1]);
+  const f = windFactor(), pl = PLAYER();
+  const base = (h.windBias + randn(Math.random) * h.windSd) * f;
+  const lines = [];
+  if (s.best[h.id]) lines.push({ d: s.best[h.id], col: '#ffd400', lab: 'NAJ' });
+  lines.push({ d: getRecords()[h.id].d, col: '#ff7f11', lab: 'REK' });
+  startJump({
+    hill: h, gate: s.gates[h.id], windBase: base, name: pl.name, look: lookOf(pl),
+    info: pl.name + ' (' + pl.country + ') · trening #' + (s.n + 1), lines,
+    hudRight: [['TRENING', '#ffe438'], ['Najlepszy dziś: ' + (s.best[h.id] ? fmt1(s.best[h.id]) + ' m' : '–'), '#ffd400']],
+    onDone: (j, sc) => { s.n++; if (sc.landType !== 'fall' && (!s.best[h.id] || sc.dist > s.best[h.id])) s.best[h.id] = sc.dist; trainingResult(h, j, sc); },
+  });
+}
+function trainingResult(h, j, sc) {
+  const s = GM.sess, gr = gateRange(h);
+  const body = scoreHTML(h, sc, j) + '<div class="muted" style="margin-top:6px">Belka: <b>' + s.gates[h.id] + '</b> (zakres ' + gr[0] + '–' + gr[1] + ') · Najlepszy dziś: ' + (s.best[h.id] ? fmt1(s.best[h.id]) + ' m' : '–') + '</div>';
+  const again = () => trainingResult(h, j, sc);
+  showResult(h.label + ' · trening', body, [
+    { t: '▶ Skocz ponownie [Spacja]', primary: true, fn: () => startTraining(h) },
+    { t: 'Belka −', fn: () => { s.gates[h.id] = Math.max(gr[0], s.gates[h.id] - 1); again(); } },
+    { t: 'Belka +', fn: () => { s.gates[h.id] = Math.min(gr[1], s.gates[h.id] + 1); again(); } },
+    { t: '⟲ Powtórka', fn: () => startReplay(again) },
+    { t: 'Zmień skocznię', fn: () => go('training') },
+    { t: 'Menu', warn: true, fn: () => go('menu') },
+  ]);
+}
+
+// ---------------------------------------------------------------- TURNIEJ (Puchar Świata)
+const WCP = [100, 80, 60, 50, 45, 40, 36, 32, 29, 26, 24, 22, 20, 18, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+const NAMES = {
+  POL: [['Kamil', 'Piotr', 'Dawid', 'Maciej', 'Jakub', 'Adam', 'Stefan', 'Paweł'], ['Wierchowski', 'Kowalczyk', 'Zając', 'Gąsienica', 'Nowak', 'Bachleda', 'Krzak', 'Toporek']],
+  NOR: [['Lars', 'Johann', 'Halvor', 'Marius', 'Anders', 'Sindre'], ['Haugen', 'Bakken', 'Dahl', 'Solberg', 'Moen', 'Lie']],
+  GER: [['Klaus', 'Markus', 'Andreas', 'Karl', 'Stephan', 'Felix'], ['Adler', 'Wagner', 'Becker', 'Hoffmann', 'Schulz', 'Fischer']],
+  AUT: [['Stefan', 'Gregor', 'Thomas', 'Michael', 'Daniel', 'Manuel'], ['Huber', 'Gruber', 'Moser', 'Mayr', 'Steiner', 'Hofer']],
+  SLO: [['Jure', 'Peter', 'Anže', 'Timi', 'Domen', 'Žiga'], ['Kranjc', 'Novak', 'Zupan', 'Horvat', 'Kos', 'Golob']],
+  JPN: [['Kenji', 'Daiki', 'Yuki', 'Takeshi', 'Naoki', 'Hiro'], ['Tanaka', 'Sato', 'Suzuki', 'Ito', 'Watanabe', 'Yamamoto']],
+  FIN: [['Janne', 'Matti', 'Mika', 'Toni', 'Ville'], ['Virtanen', 'Korhonen', 'Mäkinen', 'Nieminen', 'Laine']],
+  SUI: [['Simon', 'Andreas', 'Luca', 'Reto'], ['Meier', 'Keller', 'Brunner', 'Schmid']],
+  CZE: [['Roman', 'Jakub', 'Filip', 'Vojtěch'], ['Dvořák', 'Svoboda', 'Černý', 'Procházka']],
+  USA: [['Kevin', 'Casey', 'Jason', 'Mike'], ['Johnson', 'Miller', 'Brown', 'Davis']],
+  ITA: [['Alex', 'Giovanni', 'Marco'], ['Rossi', 'Bianchi', 'Colombo']],
+};
+function genBots(n) {
+  const rng = mulberry32((Math.random() * 1e9) | 0), used = new Set([PLAYER().name]), cc = Object.keys(NAMES), bots = [];
+  const lvl = [-0.12, 0, 0.04][SET.botLevel];
+  while (bots.length < n) {
+    const c = cc[Math.floor(Math.pow(rng(), 1.3) * cc.length)], L = NAMES[c];
+    const name = L[0][Math.floor(rng() * L[0].length)] + ' ' + L[1][Math.floor(rng() * L[1].length)];
+    if (used.has(name)) continue;
+    used.add(name);
+    const i = bots.length;
+    bots.push({ id: 'B' + i, name, country: c, skill: clamp(0.97 - 0.5 * Math.pow(i / n, 0.85) + randn(rng) * 0.02 + lvl, 0.3, 0.99) });
+  }
+  return bots;
+}
+function startTour(hillIds, nBots) {
+  const pl = PLAYER();
+  const comps = [{ id: 'P', name: pl.name, country: pl.country, player: true, skill: 0.85 }].concat(genBots(nBots));
+  GM.sess = { mode: 'tour', hills: hillIds, hi: 0, comps, wc: {} };
+  comps.forEach(c => (GM.sess.wc[c.id] = 0));
+  startComp();
+}
+const compById = id => GM.sess.comps.find(c => c.id === id);
+function startComp() {
+  const s = GM.sess, h = hillById(s.hills[s.hi]), f = windFactor(), gr = gateRange(h);
+  const rw = (h.windBias + randn(Math.random) * h.windSd * 0.6) * f;
+  const c = { hill: h, round: 1, res: {}, idx: 0, rw, gate: clamp(15 - Math.round(rw * 1.5), gr[0], gr[1]) };
+  s.comps.forEach(x => (c.res[x.id] = { r: [null, null], tot: 0 }));
+  // kolejność: najsłabsi w klasyfikacji PŚ (a na starcie – w umiejętnościach) skaczą pierwsi
+  c.order = s.comps.slice().sort((a, b) => (s.wc[a.id] - s.wc[b.id]) || (a.skill - b.skill)).map(x => x.id);
+  s.comp = c;
+  const body = '<div class="muted">Konkurs ' + (s.hi + 1) + '/' + s.hills.length + ' · ' + h.name + ' (K ' + h.K + ', HS ' + h.HS + ') · belka ' + c.gate + ' · wiatr ok. ' + signed(rw) + ' m/s · zawodników: ' + s.comps.length + '</div>' +
+    '<h3>Lista startowa – seria 1</h3><div style="max-height:52vh;overflow:auto"><table><tr><th>Nr</th><th>Zawodnik</th><th>Kraj</th><th>PŚ</th></tr>' +
+    c.order.map((id, i) => { const x = compById(id); return '<tr' + (x.player ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td>' + esc(x.name) + '</td><td>' + x.country + '</td><td>' + s.wc[id] + '</td></tr>'; }).join('') + '</table></div>';
+  showStand(h.label + ' – Puchar Świata', body, [{ t: '▶ Rozpocznij serię 1 [Spacja]', primary: true, fn: advanceComp }, { t: 'Przerwij turniej', warn: true, fn: () => go('menu') }]);
+}
+function showStand(title, body, buttons) {
+  $('standBox').innerHTML = '<h2>' + title + '</h2>' + body + '<div class="row" style="margin-top:10px" id="stBtns"></div>';
+  buttons.forEach(b => {
+    const el = document.createElement('button');
+    el.className = 'btn small' + (b.primary ? ' go primary' : '') + (b.warn ? ' warn' : '');
+    el.textContent = b.t; el.onclick = () => { Snd.click(); b.fn(); };
+    $('stBtns').appendChild(el);
+  });
+  GM.state = GM.state === 'menu' ? 'idle' : GM.state;
+  showScreen('scrStand');
+}
+/** Symuluje skok bota pełną fizyką (bez renderowania). */
+function simBot(x, c) {
+  const h = c.hill, f = windFactor(), rng = mulberry32((Math.random() * 4294967295) >>> 0);
+  const base = c.rw + randn(rng) * 0.35 * f;
+  const bp = botParams(x.skill, rng);
+  const j = newJumper(h, rng, makeWind(base, 0.3 * f, rng), 3 + 4 * Math.abs(base));
+  j.phase = 'inrun'; j.power = bp.power; j.s = gateS(h, c.gate);
+  const ctrl = makeController(bp);
+  for (let i = 0; i < 120 * 40 && j.contactT == null; i++) stepJumper(j, h, ctrl(j, h), DT);
+  if (j.dist == null) { j.dist = 0; j.landType = 'fall'; }
+  const sc = scoreJump(h, j, rng);
+  if (sc.landType !== 'fall') {
+    const recs = getRecords();
+    if (sc.dist > recs[h.id].d) { recs[h.id] = { d: sc.dist, name: x.name, date: today() }; Store.set('records', recs); }
+  }
+  return sc;
+}
+function ranked(c, key) { // key: 'r1' lub 'tot'
+  const ids = c.order1 || c.order;
+  const val = id => key === 'r1' ? (c.res[id].r[0] ? c.res[id].r[0].total : -1) : c.res[id].tot;
+  const list = ids.filter(id => c.res[id].r[0]).sort((a, b) => val(b) - val(a));
+  let place = 0;
+  return list.map((id, i) => { if (i === 0 || val(id) !== val(list[i - 1])) place = i + 1; return { id, place, v: val(id) }; });
+}
+/** Prowadzi konkurs: boty skaczą natychmiast, aż przyjdzie kolej gracza. */
+function advanceComp() {
+  const s = GM.sess, c = s.comp, ri = c.round - 1;
+  while (c.idx < c.order.length) {
+    const id = c.order[c.idx], x = compById(id);
+    if (x.player) { playerCompJump(c, x); return; }
+    const sc = simBot(x, c);
+    c.res[id].r[ri] = sc; c.res[id].tot = round1(c.res[id].tot + sc.total);
+    c.idx++;
+  }
+  endRound();
+}
+function leaderInfo(c) {
+  const ri = c.round - 1;
+  let best = null;
+  for (const id of c.order.slice(0, c.idx)) { const r = c.res[id]; const v = ri ? r.tot : r.r[0].total; if (!best || v > best.v) best = { id, v }; }
+  return best;
+}
+function playerCompJump(c, x) {
+  const s = GM.sess, h = c.hill, f = windFactor(), pl = PLAYER(), ri = c.round - 1;
+  const lead = leaderInfo(c), lines = [], hr = [['SERIA ' + c.round + (c.round === 2 ? ' (FINAŁ)' : '') + ' · skacze ' + (c.idx + 1) + '/' + c.order.length, '#ffe438']];
+  if (lead) {
+    const L = compById(lead.id);
+    hr.push(['Prowadzi: ' + L.name, '#fff'], ['  ' + fmt1(lead.v) + ' pkt', '#9fd3ff']);
+    const need = lead.v - (ri ? c.res.P.tot : 0);
+    const d = Math.ceil((h.K + (need - 54 - h.kPts) / h.mv) * 2) / 2;
+    if (d > 0 && d < h.HS * 1.15) { lines.push({ d, col: '#2aff4a', lab: '▲' }); hr.push(['Do prowadzenia: ' + fmt1(d) + ' m', '#2aff4a']); }
+  }
+  if (ri) hr.push(['Twoja 1. seria: ' + fmt1(c.res.P.r[0].total) + ' pkt', '#9fd3ff']);
+  startJump({
+    hill: h, gate: c.gate, windBase: c.rw + randn(Math.random) * 0.35 * f, name: pl.name, look: lookOf(pl),
+    info: pl.name + ' (' + pl.country + ') · konkurs ' + (s.hi + 1) + '/' + s.hills.length, lines, hudRight: hr,
+    onDone: (j, sc) => {
+      c.res.P.r[ri] = sc; c.res.P.tot = round1(c.res.P.tot + sc.total); c.idx++;
+      const place = ranked(c, ri ? 'tot' : 'r1').concat().filter(r => c.order.slice(0, c.idx).includes(r.id));
+      const me = place.find(r => r.id === 'P');
+      const res = () => showResult(h.label + ' · seria ' + c.round, scoreHTML(h, sc, j) +
+        '<div class="big" style="font-size:22px;margin-top:8px">Aktualnie: ' + me.place + '. miejsce' + (ri ? ' (łącznie ' + fmt1(c.res.P.tot) + ' pkt)' : '') + '</div>',
+        [{ t: 'Dalej ▶ [Spacja]', primary: true, fn: advanceComp }, { t: '⟲ Powtórka', fn: () => startReplay(res) }]);
+      res();
+    },
+  });
+}
+function standTable(c, final) {
+  const rows = final ? ranked(c, 'tot') : ranked(c, 'r1');
+  const s = GM.sess;
+  return '<div style="max-height:56vh;overflow:auto"><table><tr><th>M.</th><th>Zawodnik</th><th>Kraj</th><th>Seria 1</th>' + (final ? '<th>Seria 2</th>' : '') + '<th>Punkty</th>' + (final ? '<th>PŚ</th>' : '') + '</tr>' +
+    rows.map((r, i) => {
+      const x = compById(r.id), R1 = c.res[r.id].r[0], R2 = c.res[r.id].r[1];
+      const cls = [x.player ? 'me' : '', !final && i === c.q - 1 ? 'cut' : '', !final && i >= c.q ? 'out' : '', final && !R2 ? 'out' : ''].join(' ').trim();
+      const cell = sc => sc ? fmt1(sc.dist) + ' m' + (sc.landType === 'fall' ? ' ✖' : '') + ' <span class="muted">' + fmt1(sc.total) + '</span>' : '–';
+      return '<tr class="' + cls + '"><td>' + r.place + '</td><td>' + esc(x.name) + '</td><td>' + x.country + '</td><td>' + cell(R1) + '</td>' + (final ? '<td>' + cell(R2) + '</td>' : '') +
+        '<td><b>' + fmt1(final ? c.res[r.id].tot : R1.total) + '</b></td>' + (final ? '<td>' + (r.place <= 30 ? '+' + WCP[r.place - 1] : '') + '</td>' : '') + '</tr>';
+    }).join('') + '</table></div>';
+}
+function endRound() {
+  const s = GM.sess, c = s.comp, h = c.hill;
+  GM.state = 'idle';
+  if (c.round === 1) {
+    const n = c.order.length;
+    c.q = n >= 40 ? 30 : Math.ceil(n * 0.66);
+    const r1 = ranked(c, 'r1');
+    let q = c.q; while (q < r1.length && r1[q].place <= c.q) q++; // remisy na granicy awansują
+    c.q = q;
+    const quals = r1.slice(0, q).map(r => r.id);
+    c.order1 = c.order;
+    const meIn = quals.includes('P');
+    const body = '<div class="' + (meIn ? 'good' : 'bad') + '">' + (meIn ? 'Awansowałeś do serii finałowej!' : 'Niestety – brak awansu do finałowej trzydziestki.') + '</div>' + standTable(c, false);
+    showStand(h.label + ' – wyniki serii 1', body, [{
+      t: (meIn ? '▶ Seria finałowa' : '▶ Symuluj finał') + ' [Spacja]', primary: true, fn: () => {
+        c.round = 2; c.idx = 0; c.order = quals.slice().reverse(); // najlepszy skacze ostatni
+        advanceComp();
+      },
+    }]);
+    return;
+  }
+  // koniec konkursu – punkty PŚ
+  const fin = ranked(c, 'tot');
+  fin.forEach(r => { if (r.place <= 30) s.wc[r.id] += WCP[r.place - 1]; });
+  const me = fin.find(r => r.id === 'P');
+  if (me && me.place === 1) { Snd.fanfare(); Snd.applause(1.2, 5); }
+  const winner = compById(fin[0].id);
+  const last = s.hi >= s.hills.length - 1;
+  const body = '<div class="muted">Zwycięzca: <b>' + esc(winner.name) + '</b> (' + winner.country + ') · Ty: ' + (me ? me.place + '. miejsce' : 'poza finałem') + '</div>' + standTable(c, true);
+  showStand(h.label + ' – wyniki końcowe', body, [{ t: (last ? '🏆 Klasyfikacja generalna' : '▶ Następny konkurs') + ' [Spacja]', primary: true, fn: () => { if (last) tourFinal(); else { s.hi++; startComp(); } } }]);
+}
+function tourFinal() {
+  const s = GM.sess;
+  const list = s.comps.slice().sort((a, b) => s.wc[b.id] - s.wc[a.id]);
+  let place = 0;
+  const rows = list.map((x, i) => { if (i === 0 || s.wc[x.id] !== s.wc[list[i - 1].id]) place = i + 1; return { x, place }; });
+  const me = rows.find(r => r.x.player);
+  const medal = ['🥇', '🥈', '🥉'];
+  const podium = '<div class="row" style="justify-content:center;gap:24px;margin:8px 0 12px">' +
+    rows.slice(0, 3).map((r, i) => '<div style="text-align:center"><div style="font-size:34px">' + medal[i] + '</div><b>' + esc(r.x.name) + '</b><br><span class="muted">' + r.x.country + ' · ' + s.wc[r.x.id] + ' pkt</span></div>').join('') + '</div>';
+  if (me.place <= 3) { Snd.fanfare(); Snd.applause(1.3, 6); }
+  const body = podium + '<div class="big" style="font-size:22px">Zająłeś ' + me.place + '. miejsce w klasyfikacji!</div>' +
+    '<div style="max-height:45vh;overflow:auto"><table><tr><th>M.</th><th>Zawodnik</th><th>Kraj</th><th>Punkty PŚ</th></tr>' +
+    rows.map(r => '<tr' + (r.x.player ? ' class="me"' : '') + '><td>' + r.place + '</td><td>' + esc(r.x.name) + '</td><td>' + r.x.country + '</td><td>' + s.wc[r.x.id] + '</td></tr>').join('') + '</table></div>';
+  showStand('Klasyfikacja generalna Pucharu Świata', body, [{ t: '◀ Menu główne [Spacja]', primary: true, fn: () => go('menu') }]);
+}
+function buildTourSetup() {
+  $('tourHills').innerHTML = HILLS.map(h => '<label class="chk"><input type="checkbox" value="' + h.id + '"' + (['k90', 'k120', 'k185'].includes(h.id) ? ' checked' : '') + '> ' + h.label + ' <span class="muted">(' + h.name + ')</span></label>').join('');
+}
+
+// ---------------------------------------------------------------- nawigacja i ekrany menu
+function go(name) {
+  Snd.click();
+  $('replayBar').classList.remove('on');
+  if (name === 'menu') { GM.state = 'menu'; GM.sess = null; GM.paused = false; $('menuPlayer').textContent = PLAYER().name; showScreen('scrMenu'); return; }
+  if (name === 'training') buildHillList();
+  if (name === 'tourSetup') buildTourSetup();
+  if (name === 'player') buildPlayer();
+  if (name === 'records') buildRecords();
+  if (name === 'settings') buildSettings();
+  if (GM.state !== 'menu') { GM.state = 'menu'; }
+  showScreen('scr' + name[0].toUpperCase() + name.slice(1));
+}
+function buildRecords() {
+  const recs = getRecords(), pb = PLAYER().pb;
+  $('recBox').innerHTML = '<table><tr><th>Skocznia</th><th>K / HS</th><th>Rekord</th><th>Rekordzista</th><th>Data</th><th>Twój najlepszy</th></tr>' +
+    HILLS.map(h => { const r = recs[h.id]; return '<tr><td>' + h.label + '</td><td>' + h.K + ' / ' + h.HS + '</td><td><b>' + fmt1(r.d) + ' m</b></td><td>' + esc(r.name) + '</td><td>' + r.date + '</td><td>' + (pb[h.id] ? fmt1(pb[h.id]) + ' m' : '–') + '</td></tr>'; }).join('') +
+    '</table><div class="muted" style="margin:8px 0">Skoków oddanych (' + esc(PLAYER().name) + '): ' + (PLAYER().jumps || 0) + '</div>';
+}
+function buildSettings() {
+  $('setBox').innerHTML =
+    '<label>Głośność efektów: <span id="sfxV"></span></label><input type="range" id="sSfx" min="0" max="100">' +
+    '<label class="chk"><input type="checkbox" id="sMusic"> Muzyka disco polo (YouTube)</label>' +
+    '<label>Głośność muzyki</label><input type="range" id="sMVol" min="0" max="100">' +
+    '<label>Siła wiatru</label><select id="sWind"><option value="0">Brak</option><option value="1">Słaby</option><option value="2">Normalny</option><option value="3">Silny / zmienny</option></select>' +
+    '<label>Czułość myszy w locie</label><input type="range" id="sMouse" min="0" max="300">' +
+    '<label>Poziom rywali (Puchar Świata)</label><select id="sBots"><option value="0">Łatwy</option><option value="1">Normalny</option><option value="2">Mistrzowski</option></select>' +
+    '<label class="chk"><input type="checkbox" id="sReplay"> Automatyczna powtórka po skoku</label>' +
+    '<label class="chk"><input type="checkbox" id="sMeter"> Wskaźnik sylwetki (kąt natarcia) w locie</label>';
+  const save = () => Store.set('settings', SET);
+  const bind = (id, get, set) => { const el = $(id); get(el); el.addEventListener(el.type === 'range' ? 'input' : 'change', () => { set(el); save(); }); };
+  bind('sSfx', e => (e.value = SET.sfx * 100), e => { SET.sfx = e.value / 100; Snd.setVol(SET.sfx); $('sfxV').textContent = e.value + '%'; });
+  $('sfxV').textContent = Math.round(SET.sfx * 100) + '%';
+  bind('sMusic', e => (e.checked = SET.music), e => { SET.music = e.checked; if (Music.ready) e.checked ? Music.play() : Music.player.pauseVideo(); });
+  bind('sMVol', e => (e.value = SET.musicVol), e => Music.setVolume(+e.value));
+  bind('sWind', e => (e.value = SET.wind), e => (SET.wind = +e.value));
+  bind('sMouse', e => (e.value = SET.mouseSens * 100), e => (SET.mouseSens = e.value / 100));
+  bind('sBots', e => (e.value = SET.botLevel), e => (SET.botLevel = +e.value));
+  bind('sReplay', e => (e.checked = SET.autoReplay), e => (SET.autoReplay = e.checked));
+  bind('sMeter', e => (e.checked = SET.meter), e => (SET.meter = e.checked));
+}
+const SUITS = ['#e3262e', '#1f5fd1', '#1d9a3a', '#ffd400', '#ff7f11', '#8e44ad', '#111111', '#ffffff', '#00bcd4', '#ff4fa3'];
+function buildPlayer() {
+  const p = PLAYER();
+  const sw = (key) => SUITS.map(c => '<span class="swatch' + (p[key] === c ? ' sel' : '') + '" data-k="' + key + '" data-c="' + c + '" style="background:' + c + '"></span>').join('');
+  $('playerBox').innerHTML =
+    '<div class="row">' + PROFILES.map((q, i) => '<button class="btn small' + (i === CUR_PROFILE ? ' go' : '') + '" data-prof="' + i + '">' + esc(q.name) + '</button>').join('') + '</div>' +
+    '<div class="grid2"><div><label>Imię i nazwisko</label><input type="text" id="pName" maxlength="22" value="' + esc(p.name) + '"></div>' +
+    '<div><label>Kraj (kod)</label><input type="text" id="pCountry" maxlength="3" value="' + esc(p.country) + '"></div></div>' +
+    '<label>Kombinezon</label><div>' + sw('suit') + '</div><label>Kask</label><div>' + sw('helmet') + '</div>' +
+    '<div class="muted" style="margin:8px 0">Skoki: ' + (p.jumps || 0) + ' · rekordy życiowe: ' + (Object.keys(p.pb).map(id => hillById(id) ? 'K' + hillById(id).K + ': ' + fmt1(p.pb[id]) + ' m' : '').filter(Boolean).join(', ') || '–') + '</div>' +
+    '<div class="row"><button class="btn small go" id="pDone">✔ Gotowe</button><button class="btn small" id="pNew">+ Nowy gracz</button>' + (PROFILES.length > 1 ? '<button class="btn small warn" id="pDel">Usuń gracza</button>' : '') + '</div>';
+  const upd = () => { p.name = $('pName').value.trim() || 'Gracz'; p.country = ($('pCountry').value.trim() || 'POL').toUpperCase(); saveProfiles(); };
+  $('pName').addEventListener('change', upd); $('pCountry').addEventListener('change', upd);
+  $('playerBox').querySelectorAll('.swatch').forEach(s => s.addEventListener('click', () => { upd(); p[s.dataset.k] = s.dataset.c; saveProfiles(); buildPlayer(); }));
+  $('playerBox').querySelectorAll('[data-prof]').forEach(b => b.addEventListener('click', () => { upd(); CUR_PROFILE = +b.dataset.prof; saveProfiles(); buildPlayer(); }));
+  $('pDone').addEventListener('click', () => { upd(); go('menu'); });
+  $('pNew').addEventListener('click', () => { upd(); PROFILES.push({ name: 'Gracz ' + (PROFILES.length + 1), country: 'POL', suit: SUITS[PROFILES.length % SUITS.length], helmet: '#ffffff', jumps: 0, pb: {} }); CUR_PROFILE = PROFILES.length - 1; saveProfiles(); buildPlayer(); });
+  if ($('pDel')) $('pDel').addEventListener('click', () => { if (!confirm('Usunąć gracza ' + p.name + '?')) return; PROFILES.splice(CUR_PROFILE, 1); CUR_PROFILE = 0; saveProfiles(); buildPlayer(); });
+}
+
+// ---------------------------------------------------------------- sterowanie
+const isTyping = () => { const a = document.activeElement; return a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.type !== 'range' && a.type !== 'checkbox'; };
+let gestured = false;
+function firstGesture() { if (gestured) { Snd.init(); return; } gestured = true; Snd.init(); Music.userStarted(); }
+function pause(on) {
+  if (GM.state !== 'live') return;
+  GM.paused = on; showScreen(on ? 'scrPause' : null);
+  if (on && Snd.ctx) Snd.setLoops(0, 0, 400);
+}
+function pressPrimary() {
+  const scr = document.querySelector('.screen.on');
+  const b = scr && scr.querySelector('.primary');
+  if (b) { b.click(); return true; }
+  return false;
+}
+window.addEventListener('keydown', e => {
+  firstGesture();
+  if (isTyping()) return;
+  const k = e.code;
+  if (k === 'Space' || k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight') e.preventDefault();
+  GM.keys[k] = true;
+  if (e.repeat && (k === 'Space' || k === 'Enter')) return;
+  if (GM.state === 'replay') {
+    const r = GM.replay;
+    if (k === 'Enter' || k === 'Escape' || k === 'Space') endReplay();
+    else if (k === 'ArrowLeft') seekReplay(r.i - 60);
+    else if (k === 'ArrowRight') seekReplay(r.i + 60);
+    else if (k === 'KeyS') $('rpSlow').click();
+    else if (k === 'KeyP') $('rpPlay').click();
+    return;
+  }
+  if (GM.state === 'live') {
+    if (k === 'Escape') { pause(!GM.paused); return; }
+    if ((k === 'Space' || k === 'Enter') && !GM.paused && GM.contactAt != null && GM.j.t - GM.contactAt > 0.3) { finishLive(); return; } // pominięcie wybiegu
+    if (k === 'Space' && !GM.paused) { GM.actionQ = true; return; }
+    if (k === 'Enter' && GM.paused) { pause(false); return; }
+  }
+  if (k === 'Space' || k === 'Enter') { if (pressPrimary()) e.preventDefault(); }
+  if (k === 'Escape' && !GM.paused) {
+    const on = document.querySelector('.screen.on');
+    if (on && on.querySelector('[data-go="menu"]')) go('menu');
+  }
+});
+window.addEventListener('keyup', e => { GM.keys[e.code] = false; });
+window.addEventListener('blur', () => { GM.keys = {}; pause(true); });
+cv.addEventListener('pointerdown', e => {
+  firstGesture();
+  if (e.button !== 0) return;
+  if (GM.state === 'live' && !GM.paused) {
+    if (GM.contactAt != null && GM.j.t - GM.contactAt > 0.3) finishLive(); else GM.actionQ = true;
+    e.preventDefault();
+  }
+});
+window.addEventListener('pointerdown', () => firstGesture(), { capture: true });
+window.addEventListener('mousemove', e => { if (GM.state === 'live' && GM.j && GM.j.phase === 'flight') GM.mouseDy += e.movementY || 0; });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+// przyciski tracą fokus po kliknięciu, by Spacja nie „klikała” ich ponownie
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) go(g.dataset.go);
+  const hl = e.target.closest('[data-hill]');
+  if (hl) { Snd.click(); if (GM.sess && GM.sess.mode !== 'training') GM.sess = null; startTraining(hillById(hl.dataset.hill)); }
+  setTimeout(() => { const a = document.activeElement; if (a && a.tagName === 'BUTTON' && !a.closest('#yt')) a.blur(); }, 0);
+});
+$('tourStart').addEventListener('click', () => {
+  const ids = [...$('tourHills').querySelectorAll('input:checked')].map(i => i.value);
+  if (!ids.length) { alert('Wybierz co najmniej jedną skocznię.'); return; }
+  Snd.click(); startTour(ids, +$('tourBots').value);
+});
+$('recReset').addEventListener('click', () => { if (confirm('Przywrócić domyślne rekordy skoczni?')) { Store.set('records', {}); buildRecords(); } });
+$('btnResume').addEventListener('click', () => pause(false));
+$('btnQuit').addEventListener('click', () => go('menu'));
+// pasek powtórki
+$('rpRestart').addEventListener('click', () => seekReplay(0));
+$('rpBack').addEventListener('click', () => seekReplay(GM.replay.i - 60));
+$('rpFwd').addEventListener('click', () => seekReplay(GM.replay.i + 60));
+$('rpPlay').addEventListener('click', () => { const r = GM.replay; r.paused = !r.paused; $('rpPlay').textContent = r.paused ? '▶' : '⏸'; });
+$('rpSlow').addEventListener('click', () => { const r = GM.replay; r.speed = r.speed === 1 ? 0.5 : r.speed === 0.5 ? 0.25 : 1; $('rpSlow').textContent = '🐢 ' + r.speed + 'x'; });
+$('rpSlider').addEventListener('input', e => { if (GM.replay) seekReplay((e.target.value / 1000) * (GM.frames.length - 1)); });
+$('rpSkip').addEventListener('click', () => endReplay());
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+
+// ---------------------------------------------------------------- start
+$('menuPlayer').textContent = PLAYER().name;
+Music.load();
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Ski Jump Deluxe Retro – hołd dla DSJ 2.1</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff;
+    font-family: "Courier New", Courier, monospace; user-select: none; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+  #scan { position: fixed; inset: 0; pointer-events: none; z-index: 5;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 1px, transparent 1px 3px); }
+
+  /* ---------- Ekrany / panele w stylu retro DSJ ---------- */
+  .screen { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    z-index: 10; background: rgba(0, 0, 25, .55); }
+  .screen.on { display: flex; }
+  .screen.clear { background: transparent; pointer-events: none; }
+  .screen.clear .panel { pointer-events: auto; }
+  .panel { background: linear-gradient(180deg, #24368f 0%, #0d1747 100%); border: 3px solid #fff;
+    outline: 3px solid #000; box-shadow: 8px 8px 0 rgba(0,0,0,.7); padding: 18px 22px;
+    min-width: 420px; max-width: min(940px, 94vw); max-height: 90vh; overflow: auto; }
+  h1 { font-size: 36px; color: #ffe438; text-shadow: 3px 3px 0 #c0392b, 6px 6px 0 #000;
+    letter-spacing: 2px; text-align: center; line-height: 1.1; }
+  h2 { color: #ffe438; text-shadow: 2px 2px 0 #000; margin-bottom: 12px; font-size: 22px; text-transform: uppercase; }
+  h3 { color: #9fd3ff; margin: 10px 0 6px; font-size: 16px; text-transform: uppercase; }
+  .sub { text-align: center; color: #9fd3ff; margin: 6px 0 16px; font-size: 13px; }
+  .btn { display: block; width: 100%; margin: 6px 0; padding: 9px 14px; background: #1e2f86; color: #fff;
+    border: 2px solid #fff; font: bold 16px "Courier New", monospace; text-transform: uppercase;
+    cursor: pointer; box-shadow: 3px 3px 0 #000; text-align: left; }
+  .btn:hover, .btn:focus { background: #ffe438; color: #0d1747; outline: none; }
+  .btn.small { display: inline-block; width: auto; font-size: 13px; padding: 6px 10px; margin: 4px 4px 4px 0; }
+  .btn.go { background: #1d7a2e; }
+  .btn.warn { background: #8a1f1f; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th { background: #0a1030; color: #ffe438; text-align: left; padding: 4px 6px; border-bottom: 2px solid #fff; position: sticky; top: 0; }
+  td { padding: 3px 6px; border-bottom: 1px solid rgba(255,255,255,.15); white-space: nowrap; }
+  tr.me td { background: #ffe438; color: #0d1747; font-weight: bold; }
+  tr.cut td { border-bottom: 2px dashed #ff5555; }
+  tr.out td { opacity: .55; }
+  .note { display: inline-block; min-width: 42px; padding: 2px 4px; margin: 0 2px; background: #0a1030;
+    border: 1px solid #9fd3ff; text-align: center; }
+  .note.drop { text-decoration: line-through; color: #ff7777; opacity: .75; }
+  .big { font-size: 40px; color: #ffe438; text-shadow: 3px 3px 0 #000; font-weight: bold; }
+  .muted { color: #9fd3ff; font-size: 13px; }
+  .good { color: #6dff7a; } .bad { color: #ff6b6b; }
+  .hill { border: 2px solid #fff; padding: 8px 10px; margin: 6px 0; cursor: pointer; background: #14205e;
+    box-shadow: 3px 3px 0 #000; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .hill:hover { background: #ffe438; color: #0d1747; }
+  .hill b { font-size: 17px; }
+  label { display: block; margin: 8px 0 3px; color: #9fd3ff; }
+  input[type=text], select { font: bold 15px "Courier New", monospace; padding: 5px; background: #0a1030;
+    color: #fff; border: 2px solid #fff; width: 100%; }
+  input[type=range] { width: 100%; }
+  .chk { display: flex; align-items: center; gap: 8px; margin: 4px 0; cursor: pointer; }
+  .swatch { width: 28px; height: 28px; border: 2px solid #fff; display: inline-block; cursor: pointer; margin: 2px; }
+  .swatch.sel { outline: 3px solid #ffe438; outline-offset: 1px; }
+  kbd { background: #fff; color: #0d1747; padding: 0 5px; border-radius: 2px; font-weight: bold; }
+
+  /* ---------- Odtwarzacz YouTube (disco polo) ---------- */
+  #yt { position: fixed; right: 10px; bottom: 10px; z-index: 30; width: 240px; background: #0d1747;
+    border: 2px solid #fff; box-shadow: 4px 4px 0 #000; font-size: 11px; padding: 6px; }
+  #yt .ttl { color: #ffe438; font-weight: bold; display: flex; justify-content: space-between; }
+  #ytWrap { width: 224px; height: 126px; background: #000; margin-top: 4px; overflow: hidden; }
+  #yt.min #ytWrap { height: 0; }
+  #yt.min .ytx { display: none; }
+  #ytTrack { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #9fd3ff; margin: 4px 0; }
+  #yt button { font: bold 12px monospace; background: #1e2f86; color: #fff; border: 1px solid #fff; padding: 2px 6px; cursor: pointer; }
+  #yt button:hover { background: #ffe438; color: #0d1747; }
+  #yt input { width: 100%; font: 11px monospace; padding: 3px; background: #0a1030; color: #fff; border: 1px solid #fff; margin-top: 4px; }
+  #ytMsg { color: #ff9f6b; margin-top: 3px; }
+
+  /* ---------- Pasek powtórki ---------- */
+  #replayBar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 20; display: none;
+    background: #0d1747; border: 2px solid #fff; box-shadow: 4px 4px 0 #000; padding: 6px 10px; gap: 6px; align-items: center; }
+  #replayBar.on { display: flex; }
+  #replayBar button { font: bold 14px monospace; background: #1e2f86; color: #fff; border: 1px solid #fff; padding: 3px 8px; cursor: pointer; }
+  #replayBar button:hover { background: #ffe438; color: #0d1747; }
+  #rpSlider { width: 280px; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="scan"></div>
+
+<!-- Menu główne -->
+<div class="screen on" id="scrMenu"><div class="panel" style="min-width:460px">
+  <h1>SKI JUMP<br>DELUXE RETRO</h1>
+  <div class="sub">hołd dla legendarnego DSJ 2.1 · gracz: <b id="menuPlayer" style="color:#ffe438"></b></div>
+  <button class="btn" data-go="training">▶ Trening</button>
+  <button class="btn" data-go="tourSetup">🏆 Puchar Świata / Turniej</button>
+  <button class="btn" data-go="player">👤 Wybór gracza</button>
+  <button class="btn" data-go="records">📜 Rekordy skoczni</button>
+  <button class="btn" data-go="settings">⚙ Ustawienia</button>
+  <button class="btn" data-go="help">❓ Sterowanie</button>
+  <div class="muted" style="margin-top:10px;text-align:center">Mysz/Spacja – start, wybicie, telemark · ↑/↓ lub ruch myszy – sylwetka w locie</div>
+</div></div>
+
+<div class="screen" id="scrTraining"><div class="panel"><h2>Trening – wybierz skocznię</h2><div id="hillList"></div>
+  <button class="btn small" data-go="menu">◀ Wróć</button></div></div>
+
+<div class="screen" id="scrTourSetup"><div class="panel"><h2>Puchar Świata</h2>
+  <div class="muted">Wybierz skocznie (kolejność konkursów jak na liście). 2 serie, do finału awansuje najlepsza trzydziestka.</div>
+  <div id="tourHills" style="margin:8px 0"></div>
+  <label>Liczba rywali (boty AI)</label>
+  <select id="tourBots"><option>20</option><option>30</option><option selected>40</option><option>50</option></select>
+  <div class="row" style="margin-top:10px"><button class="btn small go" id="tourStart">▶ Start turnieju</button>
+  <button class="btn small" data-go="menu">◀ Wróć</button></div></div></div>
+
+<div class="screen" id="scrPlayer"><div class="panel"><h2>Wybór gracza</h2><div id="playerBox"></div></div></div>
+<div class="screen" id="scrRecords"><div class="panel"><h2>Rekordy skoczni</h2><div id="recBox"></div>
+  <div class="row"><button class="btn small" data-go="menu">◀ Wróć</button><button class="btn small warn" id="recReset">Resetuj rekordy</button></div></div></div>
+<div class="screen" id="scrSettings"><div class="panel"><h2>Ustawienia</h2><div id="setBox"></div>
+  <button class="btn small" data-go="menu">◀ Wróć</button></div></div>
+<div class="screen" id="scrHelp"><div class="panel"><h2>Sterowanie</h2>
+  <table>
+  <tr><td><kbd>Spacja</kbd> / <kbd>LPM</kbd></td><td>Na belce (zielone światło): odepchnięcie</td></tr>
+  <tr><td><kbd>Spacja</kbd> / <kbd>LPM</kbd></td><td>Na progu: wybicie – liczy się każda setna sekundy!</td></tr>
+  <tr><td><kbd>↑</kbd> / mysz w górę</td><td>Pochylenie do przodu (mniejszy kąt natarcia)</td></tr>
+  <tr><td><kbd>↓</kbd> / mysz w dół</td><td>Odchylenie do tyłu (większy kąt – hamuje)</td></tr>
+  <tr><td><kbd>Spacja</kbd> / <kbd>LPM</kbd></td><td>Przed zeskokiem: telemark (0,2–0,6 s przed śniegiem)</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>Pauza</td></tr>
+  <tr><td><kbd>←</kbd>/<kbd>→</kbd> <kbd>S</kbd> <kbd>P</kbd> <kbd>Enter</kbd></td><td>Powtórka: przewijanie, zwolnienie, pauza, pominięcie</td></tr>
+  </table>
+  <h3>Wskazówki</h3>
+  <div class="muted" style="line-height:1.5">• Utrzymuj wskaźnik sylwetki w zielonym polu – skoczek jest niestabilny i sam „ucieka”.<br>
+  • Za mocno do przodu = przekoziołkowanie. Za mocno do tyłu = hamowanie w powietrzu.<br>
+  • Wiatr pod narty (zielona strzałka) niesie dalej, ale odejmuje punkty. Wiatr w plecy – odwrotnie.<br>
+  • Lądowanie daleko za HS grozi upadkiem – zeskok się wypłaszcza!</div>
+  <button class="btn small" data-go="menu" style="margin-top:10px">◀ Wróć</button></div></div>
+
+<!-- Wynik skoku -->
+<div class="screen clear" id="scrResult"><div class="panel" id="resultBox" style="min-width:480px"></div></div>
+<!-- Tabele konkursu -->
+<div class="screen" id="scrStand"><div class="panel" id="standBox" style="min-width:640px"></div></div>
+<!-- Pauza -->
+<div class="screen" id="scrPause"><div class="panel"><h2>Pauza</h2>
+  <button class="btn" id="btnResume">▶ Wznów</button><button class="btn warn" id="btnQuit">✖ Menu główne</button></div></div>
+
+<!-- Pasek powtórki -->
+<div id="replayBar">
+  <button id="rpRestart" title="Od początku">⏮</button>
+  <button id="rpBack" title="Przewiń wstecz (←)">⏪</button>
+  <button id="rpPlay" title="Pauza (P)">⏸</button>
+  <button id="rpFwd" title="Przewiń (→)">⏩</button>
+  <button id="rpSlow" title="Zwolnienie (S)">🐢 1x</button>
+  <input type="range" id="rpSlider" min="0" max="1000" value="0">
+  <button id="rpSkip" title="Pomiń (Enter)">Pomiń ✖</button>
+</div>
+
+<!-- Odtwarzacz YouTube -->
+<div id="yt">
+  <div class="ttl"><span>♫ DISCO POLO RADIO</span><button id="ytMin" title="Zwiń/rozwiń">▾</button></div>
+  <div id="ytWrap"><div id="ytPlayer"></div></div>
+  <div id="ytTrack">Kliknij w grze, aby włączyć muzykę…</div>
+  <div class="row" style="gap:4px">
+    <button id="ytPlay" title="Play/Pauza">▶/❚❚</button>
+    <button id="ytNext" title="Następny utwór">⏭</button>
+    <button id="ytMute" title="Wycisz">🔊</button>
+  </div>
+  <div class="ytx"><input id="ytUrl" type="text" placeholder="Wklej link YouTube i Enter"><button id="ytLoad" style="margin-top:3px">▶ Załaduj link</button></div>
+  <div id="ytMsg"></div>
+</div>
